@@ -3,15 +3,18 @@ from collections.abc import Iterator
 from datetime import date
 
 import pytest
+from faker import Faker
 from fastapi.testclient import TestClient
 from pydantic import BaseModel
 
 from main import app
 from src.adapters.driving.mcp_server import build_mcp_server
 from src.container import Container, set_container
-from src.domain.entities import RecipeSource
+from src.domain.entities import RecipeSource, ShoppingChannel, StockCategory, StockKind
 from src.use_cases.stock_service import NewStockItem
 from tests.factories import MEMBERS, build_container, recipe_content
+
+fake = Faker()
 
 
 @pytest.fixture
@@ -172,6 +175,49 @@ class TestMcpServer:
         assert "Risotto" not in json.dumps(suggested, ensure_ascii=False)
         assert stock["pâtes"] == 100
         assert [recipe.title for recipe in await container.recipe_service.list_recipes()] == ["Risotto"]
+
+    async def test_update_stock_item_sets_classification(self, container: Container) -> None:
+        # Given
+        server = build_mcp_server(lambda: container)
+        name = fake.unique.word()
+        await server.call_tool(
+            "update_stock_item",
+            {"name": name, "category": "surgeles", "running_low": True},
+        )
+
+        # When
+        await server.call_tool(
+            "update_stock_item",
+            {"name": name, "kind": "basique", "category": "epicerie_salee", "channel": "autre"},
+        )
+        item = await container.stock_service.find_by_name(name)
+
+        # Then
+        assert item is not None
+        assert item.kind == StockKind.STAPLE
+        assert item.category == StockCategory.EPICERIE_SALEE
+        assert item.channel == ShoppingChannel.OTHER
+        assert item.running_low is True
+
+    @pytest.mark.parametrize("category", list(StockCategory))
+    async def test_update_stock_item_creates_in_category(
+        self,
+        container: Container,
+        category: StockCategory,
+    ) -> None:
+        # Given
+        server = build_mcp_server(lambda: container)
+        name = fake.unique.word()
+
+        # When
+        await server.call_tool("update_stock_item", {"name": name, "category": category.value})
+        item = await container.stock_service.find_by_name(name)
+
+        # Then
+        assert item is not None
+        assert item.category == category
+        assert item.kind == StockKind.INGREDIENT
+        assert item.running_low is False
 
 
 def _as_json(result: object) -> object:

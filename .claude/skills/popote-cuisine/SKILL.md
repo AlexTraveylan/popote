@@ -33,6 +33,8 @@ supprimée ; on peut la recréer avec `add_recipe` à partir de `recipe` si c'é
 
 - « Il n'y a plus de X » / « bientôt plus de X » : `update_stock_item(name, running_low=true)`.
 - « J'ai racheté X » sans passer par les courses : `update_stock_item(name, quantity=..., unit=..., running_low=false)`.
+- Nouvel article ou mauvais rayon : `update_stock_item(name, category=..., kind=..., channel=...)` (sans
+  `category`, un nouvel article va dans `autre`).
 - Ce qu'il y a à la maison : `list_available_ingredients`.
 
 Ne jamais inventer un article ou une recette : chercher d'abord (`list_recipes`, `list_available_ingredients`).

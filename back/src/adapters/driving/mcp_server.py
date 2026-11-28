@@ -21,7 +21,9 @@ from src.domain.entities import (
     Season,
     ShoppingChannel,
     ShoppingTrip,
+    StockCategory,
     StockItem,
+    StockKind,
 )
 from src.domain.shopping import PantryOverview, ShoppingContext
 from src.domain.suggestions import Suggestion, SuggestionCriteria
@@ -237,21 +239,47 @@ def build_mcp_server(container_provider: Callable[[], Container]) -> MCPServer:
     async def get_purchase_history(query: str | None = None, limit: int = 50) -> list[PurchaseRecord]:
         return await container_provider().shopping_service.purchase_history(query, limit)
 
-    @server.tool(description="Met à jour un article du stock par son nom, ou le crée s'il n'existe pas.")
+    @server.tool(
+        description=(
+            "Met à jour un article du stock par son nom, ou le crée s'il n'existe pas. "
+            "kind, category et channel vides : inchangés pour un article existant, valeurs par défaut "
+            "(ingredient, autre, circuit déduit de kind) pour un nouvel article."
+        )
+    )
     async def update_stock_item(
         name: str,
         quantity: float | None = None,
         unit: str | None = None,
         running_low: bool | None = None,
         expires_on: date | None = None,
+        kind: StockKind | None = None,
+        category: StockCategory | None = None,
+        channel: ShoppingChannel | None = None,
     ) -> StockItem:
         service = container_provider().stock_service
         existing = await service.find_by_name(name)
         if existing is None:
             return await service.add(
-                NewStockItem(name=name, quantity=quantity, unit=unit, expires_on=expires_on),
+                NewStockItem(
+                    name=name,
+                    kind=kind or StockKind.INGREDIENT,
+                    category=category or StockCategory.AUTRE,
+                    channel=channel,
+                    quantity=quantity,
+                    unit=unit,
+                    expires_on=expires_on,
+                    running_low=running_low or False,
+                ),
             )
-        patch = StockItemPatch(quantity=quantity, unit=unit, running_low=running_low, expires_on=expires_on)
+        patch = StockItemPatch(
+            kind=kind,
+            category=category,
+            channel=channel,
+            quantity=quantity,
+            unit=unit,
+            running_low=running_low,
+            expires_on=expires_on,
+        )
         return await service.update(existing.id, patch)
 
     @server.tool(description="Mémorise une préférence ou une habitude du foyer (ex. « pas de choux de Bruxelles »).")

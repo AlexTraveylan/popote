@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.1 — 2026-11-28
+
+- MCP `update_stock_item` : paramètres `kind`, `category` et `channel` pour classer un article (création ou mise à
+  jour) ; `running_low` n'était pas pris en compte quand l'article était créé.
+
 ## 0.4.0 — 2026-11-28
 
 - Outils MCP `suggest_recipes` (idées du jour, `cookable_only`), `mark_cooked` (« j'ai cuisiné ») et

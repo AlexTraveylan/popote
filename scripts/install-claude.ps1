@@ -40,7 +40,7 @@ if (-not $claude) {
     return
 }
 
-& $claude mcp remove popote --scope user 2>$null | Out-Null
+try { & $claude mcp remove popote --scope user 2>$null | Out-Null } catch { Write-Verbose "Pas de MCP popote à retirer." }
 & $claude mcp add --transport http --scope user popote $url
 if ($LASTEXITCODE) { throw "L'ajout du serveur MCP a échoué." }
 Write-Host "Serveur MCP « popote » branché sur $url pour toutes les sessions Claude Code." -ForegroundColor Green
