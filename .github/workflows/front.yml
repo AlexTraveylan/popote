@@ -1,10 +1,16 @@
-name: Frontend CI
+name: Front CI
 
 on:
   push:
     branches: ["main"]
+    paths: ["front/**", ".github/workflows/front.yml"]
   pull_request:
     branches: ["main"]
+    paths: ["front/**", ".github/workflows/front.yml"]
+
+defaults:
+  run:
+    working-directory: front
 
 jobs:
   quality:
@@ -13,8 +19,9 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 24
+          node-version-file: front/.nvmrc
           cache: npm
+          cache-dependency-path: front/package-lock.json
       - run: npm ci
       - run: npm run validate
       - run: npm run build

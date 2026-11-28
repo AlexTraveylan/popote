@@ -1,4 +1,4 @@
-# CLAUDE.md - popote-back
+# CLAUDE.md - back (Popote)
 
 ## Llm documentation
 
@@ -6,20 +6,20 @@
 
 ## Project Overview
 
-Back-end de Popote : stock de la cuisine, recettes, repas cuisinés, planning et historique des courses d'un foyer.
-Exposé en API HTTP (pour le front `popote-front`) et en serveur MCP (pour qu'un Claude fasse les courses).
+Back-end de Popote : stock de la cuisine, recettes, goûts, repas cuisinés et historique des courses d'un foyer.
+Exposé en API HTTP (pour le front `../front`) et en serveur MCP (pour qu'un Claude fasse les courses).
 Python 3.14, FastAPI, SQLModel sur SQLite, OpenAI Responses API, SDK MCP 2.x, architecture hexagonale.
 
 ## Commands
 
 - Install dependencies: `uv sync`
 - Run server: `uv run uvicorn main:app --reload`
-- Run back + front: `.\scripts\start.ps1`
+- Run back + front: `..\scripts\start.ps1 -Dev` (monorepo root scripts, see `../docs/exploitation.md`)
 - Lint: `uv run ruff check . --fix`
 - Format: `uv run ruff format .`
 - Type check: `uv run ty check .`
 - Test: `uv run pytest`
-- Hooks: `uv run prek install` puis `uv run prek run --all-files`
+- Hooks (config at monorepo root): `uv run prek install` then `uv run prek run --all-files`, from the repo root
 
 ## Code Style Rules
 
@@ -69,6 +69,8 @@ After every change to the code, update /docs folder content
 4. **No duplication**: commands and conventions live in `CLAUDE.md`; link to it.
 
 ## Before push
+
+Monorepo rules (root `../CLAUDE.md`) also apply.
 
 - bump version with `uv version --bump <patch|minor|major>`
 - add an entry in CHANGELOG.md

@@ -41,8 +41,8 @@ describe("labels", () => {
 
 describe("member", () => {
   it("resolves the stored member case-insensitively", () => {
-    expect(resolveMember(Option.some("carla"), ["Tim", "Carla"])).toBe("Carla")
-    expect(resolveMember(Option.some("Paul"), ["Tim", "Carla"])).toBeNull()
+    expect(resolveMember(Option.some("sam"), ["Alex", "Sam"])).toBe("Sam")
+    expect(resolveMember(Option.some("Paul"), ["Alex", "Sam"])).toBeNull()
     expect(resolveMember(Option.none(), ["Tim"])).toBeNull()
   })
 })

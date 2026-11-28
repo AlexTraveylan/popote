@@ -2,14 +2,18 @@
 
 `src/adapters/driving/mcp_server.py:build_mcp_server` (SDK `mcp` 2.x, `MCPServer`). Monté dans FastAPI :
 **`http://localhost:8000/mcp`**, transport streamable HTTP sans état, réponses JSON. Protection DNS rebinding :
-hôtes autorisés `MCP_ALLOWED_HOSTS` (localhost par défaut). Pas d'authentification : réservé au PC local.
+hôtes autorisés `MCP_ALLOWED_HOSTS` (localhost par défaut). Pas d'authentification : réservé au réseau local.
+
+Depuis un autre PC : lancer Popote avec `-ExposeApi` (`scripts/start-background.ps1 -ExposeApi`), qui fait écouter
+l'API sur toutes les interfaces et ajoute le nom et les IP du PC à `MCP_ALLOWED_HOSTS`, puis ouvrir le port 8000
+(`scripts/open-firewall.ps1 -ExposeApi`). URL : `http://<ip-du-serveur>:8000/mcp`.
 
 ## Brancher Claude
 
 Claude Code :
 
 ```powershell
-claude mcp add --transport http popote http://localhost:8000/mcp
+claude mcp add --transport http --scope user popote http://localhost:8000/mcp
 ```
 
 Claude Desktop (connecteur local via `mcp-remote`) dans `claude_desktop_config.json` :
@@ -33,7 +37,7 @@ Claude Desktop (connecteur local via `mcp-remote`) dans `claude_desktop_config.j
 | `update_stock_item(name, quantity?, unit?, running_low?, expires_on?)` | Mettre à jour ou créer un article |
 | `add_household_note(text, author?)` | Mémoriser une préférence |
 | `get_cooking_history(days?)` | Repas réellement cuisinés |
-| `plan_meal(...)`, `list_planned_meals(days?)` | Planning |
+| `plan_meal(...)`, `list_planned_meals(days?)` | Planning (le front ne l'affiche plus) |
 
 ## Parcours « faire les courses »
 

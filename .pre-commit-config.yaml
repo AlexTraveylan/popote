@@ -1,0 +1,46 @@
+fail_fast: false
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-json
+        exclude: ^front/tsconfig.*\.json$
+      - id: check-added-large-files
+      - id: check-merge-conflict
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.14.6
+    hooks:
+      - id: ruff-check
+        args: [--fix, --config, back/pyproject.toml]
+        files: ^back/
+      - id: ruff-format
+        args: [--config, back/pyproject.toml]
+        files: ^back/
+
+  - repo: local
+    hooks:
+      - id: ty
+        name: ty check (back)
+        entry: uv run --project back --directory back ty check .
+        language: system
+        pass_filenames: false
+        files: ^back/
+
+      - id: pytest
+        name: pytest (back)
+        entry: uv run --project back --directory back pytest -q
+        language: system
+        pass_filenames: false
+        files: ^back/
+
+      - id: front-validate
+        name: prettier, eslint, tsc, vitest (front)
+        entry: npm --prefix front run validate
+        language: system
+        pass_filenames: false
+        files: ^front/

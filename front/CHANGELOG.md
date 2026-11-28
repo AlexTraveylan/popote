@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1 — 2026-11-28
+
+- Intégré au monorepo `popote` (dossier `front/`) ; servi en production par `vite preview` (scripts de la racine).
+
 ## 0.3.0 — 2026-11-27
 
 - Onglet Semaine et planning retirés ; Aujourd'hui n'a plus de navigation par jour.

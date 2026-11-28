@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.1 — 2026-11-28
+
+- Intégré au monorepo `popote` (dossier `back/`) ; scripts de lancement déplacés à la racine.
+- Modèle OpenAI par défaut : `gpt-6.1-terra` (`gpt-5-mini` est déprécié).
+- Doc MCP : accès depuis un autre PC du réseau (`-ExposeApi`).
+
 ## 0.3.0 — 2026-11-27
 
 - « J'aime pas » par membre (`Recipe.dislikes`), exclusif avec « j'aime » ; la recette est supprimée quand tous les

@@ -1,0 +1,12 @@
+# Données d'exploitation locales (jamais sur GitHub)
+logs/
+backups/
+private/
+
+# Éditeurs et OS
+.idea/
+.vscode/
+.zed/
+*.swp
+.DS_Store
+Thumbs.db

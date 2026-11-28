@@ -35,7 +35,7 @@ class Settings(BaseSettings):
     HOUSEHOLD_MEMBERS: Annotated[list[str], NoDecode] = Field(default_factory=_default_members)
 
     OPENAI_API_KEY: str = ""
-    OPENAI_MODEL: str = "gpt-5-mini"
+    OPENAI_MODEL: str = "gpt-6.1-terra"
 
     SEED_ON_STARTUP: bool = True
     SEED_FILES: Annotated[list[str], NoDecode] = Field(default_factory=_default_seed_files)
