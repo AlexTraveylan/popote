@@ -9,6 +9,7 @@ import { Badge, Chip, Empty, ErrorNote, Loading } from "../components/ui"
 import { daysBetween, expiryLabel } from "../lib/dates"
 import {
   CATEGORY_LABELS,
+  categoryAfterKindChange,
   CHANNEL_LABELS,
   DEFAULT_CATEGORY,
   formatQuantity,
@@ -227,7 +228,10 @@ function StockItemSheet({
                   kind: next,
                   channel: next === "fruit" ? "marche" : draft.channel,
                   ...(item === null
-                    ? { tracking: defaultTracking(next), category: DEFAULT_CATEGORY[next] }
+                    ? {
+                        tracking: defaultTracking(next),
+                        category: categoryAfterKindChange(draft.category, draft.kind, next),
+                      }
                     : {}),
                 })
               }}

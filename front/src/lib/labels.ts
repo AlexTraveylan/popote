@@ -92,6 +92,12 @@ export const DEFAULT_CATEGORY: Record<StockKind, StockCategory> = {
   maison: "entretien",
 }
 
+export const categoryAfterKindChange = (
+  current: StockCategory,
+  previousKind: StockKind,
+  nextKind: StockKind,
+): StockCategory => (current === DEFAULT_CATEGORY[previousKind] ? DEFAULT_CATEGORY[nextKind] : current)
+
 export const formatQuantity = (quantity: number | null, unit: string | null): string => {
   if (quantity === null) return ""
   const rounded = Number.isInteger(quantity) ? String(quantity) : quantity.toFixed(2).replace(/\.?0+$/, "")

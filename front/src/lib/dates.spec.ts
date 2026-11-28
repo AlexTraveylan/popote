@@ -1,10 +1,18 @@
 import { describe, expect, it } from "vitest"
 
 import { addDays, daysBetween, expiryLabel, relativeDay, seasonOf } from "./dates"
-import { formatQuantity, seasonsSummary } from "./labels"
+import { categoryAfterKindChange, formatQuantity, seasonsSummary } from "./labels"
 import { resolveMember } from "./member"
 import { searchKey } from "./search"
 import { Option } from "effect"
+
+describe("stock category", () => {
+  it("follows the family until the user picks a shelf", () => {
+    expect(categoryAfterKindChange("fruits_legumes", "ingredient", "basique")).toBe("epicerie_salee")
+    expect(categoryAfterKindChange("surgeles", "ingredient", "basique")).toBe("surgeles")
+    expect(categoryAfterKindChange("autre", "maison", "ingredient")).toBe("autre")
+  })
+})
 
 describe("dates", () => {
   it("finds the meteorological season", () => {

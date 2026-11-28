@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.2 — 2026-11-28
+
+- Stock, nouvel article : changer la famille n'écrase plus le rayon choisi à la main (il ne suit la famille que s'il
+  est encore sur sa valeur par défaut).
+
 ## 0.3.1 — 2026-11-28
 
 - Intégré au monorepo `popote` (dossier `front/`) ; servi en production par `vite preview` (scripts de la racine).
