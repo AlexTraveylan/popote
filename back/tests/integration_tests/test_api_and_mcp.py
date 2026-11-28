@@ -9,7 +9,9 @@ from pydantic import BaseModel
 from main import app
 from src.adapters.driving.mcp_server import build_mcp_server
 from src.container import Container, set_container
-from tests.factories import build_container
+from src.domain.entities import RecipeSource
+from src.use_cases.stock_service import NewStockItem
+from tests.factories import MEMBERS, build_container, recipe_content
 
 
 @pytest.fixture
@@ -137,6 +139,39 @@ class TestMcpServer:
         assert "papier toilette" in json.dumps(_as_json(context_result), ensure_ascii=False)
         assert after.to_buy_drive == []
         assert after.preferred_products[0].product_name == "Papier toilette 12 rouleaux"
+
+    async def test_tools_suggest_cook_and_record_tastes(self, container: Container) -> None:
+        # Given
+        server = build_mcp_server(lambda: container)
+        await container.stock_service.add(NewStockItem(name="pâtes", quantity=500, unit="g"))
+        cookable = await container.recipe_service.create(
+            recipe_content("Pâtes au beurre", [("pâtes", 400, "g")]),
+            [],
+            [],
+            RecipeSource.SEED,
+        )
+        await container.recipe_service.create(
+            recipe_content("Risotto", [("riz arborio", 300, "g")]),
+            [],
+            [],
+            RecipeSource.SEED,
+        )
+
+        # When
+        suggested = _as_json(await server.call_tool("suggest_recipes", {"member": "Alex"}))
+        await server.call_tool("mark_cooked", {"recipe_id": str(cookable.id), "member": "Alex"})
+        for member in MEMBERS:
+            await server.call_tool(
+                "set_recipe_preference",
+                {"recipe_id": str(cookable.id), "member": member, "dislikes": True},
+            )
+        stock = {item.name: item.quantity for item in await container.stock_service.list_items()}
+
+        # Then
+        assert "Pâtes au beurre" in json.dumps(suggested, ensure_ascii=False)
+        assert "Risotto" not in json.dumps(suggested, ensure_ascii=False)
+        assert stock["pâtes"] == 100
+        assert [recipe.title for recipe in await container.recipe_service.list_recipes()] == ["Risotto"]
 
 
 def _as_json(result: object) -> object:

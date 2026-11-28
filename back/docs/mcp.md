@@ -29,6 +29,9 @@ Claude Desktop (connecteur local via `mcp-remote`) dans `claude_desktop_config.j
 | `get_shopping_context` | Tout pour préparer les courses (voir `domain.md`, contexte de courses) |
 | `list_available_ingredients` | Ingrédients dispo + à racheter par circuit (drive, marché, autre) |
 | `list_recipes(member?, tag?, quick_only?, season?)` | Vue compacte des recettes, avec `seasons` |
+| `suggest_recipes(member?, cookable_only=true, quick_only?, liked_only?, tag?, season?, limit?)` | Idées du jour classées ; `cookable` = tout est à la maison, `missing` sinon |
+| `mark_cooked(recipe_id, member, servings?, cooked_on?)` | « J'ai cuisiné ça » : décompte la famille cuisine du stock |
+| `set_recipe_preference(recipe_id, member, likes?, dislikes?)` | J'aime / j'aime pas ; `deleted=true` si tous les membres n'aiment pas |
 | `get_recipe(recipe_id)` | Recette complète |
 | `add_recipe(recipe, cooks?, fans?)` | Ajouter une recette discutée avec l'utilisateur (source `claude`) |
 | `update_recipe(recipe_id, recipe)` | Remplacer le contenu |
@@ -38,6 +41,8 @@ Claude Desktop (connecteur local via `mcp-remote`) dans `claude_desktop_config.j
 | `add_household_note(text, author?)` | Mémoriser une préférence |
 | `get_cooking_history(days?)` | Repas réellement cuisinés |
 | `plan_meal(...)`, `list_planned_meals(days?)` | Planning (le front ne l'affiche plus) |
+
+Mode d'emploi côté utilisateur et skills Claude : [../../docs/utiliser-avec-claude.md](../../docs/utiliser-avec-claude.md).
 
 ## Parcours « faire les courses »
 

@@ -53,7 +53,7 @@ function Stop-Popote {
         Select-Object -ExpandProperty ProcessId
     foreach ($processId in @($owners + $workers | Sort-Object -Unique)) {
         if ($processId -and $processId -ne $PID) {
-            taskkill /PID $processId /T /F 2>$null | Out-Null
+            cmd.exe /c "taskkill /PID $processId /T /F >nul 2>&1"
         }
     }
 }

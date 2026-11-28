@@ -120,7 +120,13 @@ chaque téléphone : ouvrir `http://<ip>:5173` et « Ajouter à l'écran d'accue
 
 ## 8. Brancher Claude sur le MCP
 
-Sur le PC serveur, avec Claude Code installé :
+Sur le PC serveur, avec Claude Code installé, le plus simple (skills + MCP) :
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\install-claude.ps1
+```
+
+Mode d'emploi complet : [utiliser-avec-claude.md](utiliser-avec-claude.md). À la main :
 
 ```powershell
 claude mcp add --transport http --scope user popote http://localhost:8000/mcp

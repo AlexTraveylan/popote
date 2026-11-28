@@ -75,10 +75,11 @@ les recettes de la saison en cours passent devant ; choisir une saison permet qu
 
 ## Serveur MCP
 
-Outils : contexte de courses complet, ingrédients disponibles, recettes (filtres membre, tag, rapidité, saison),
+Outils : contexte de courses complet, ingrédients disponibles, idées du jour (`suggest_recipes`), « j'ai cuisiné »
+(`mark_cooked`), j'aime / j'aime pas (`set_recipe_preference`), recettes (filtres membre, tag, rapidité, saison),
 ajout/modification de recette, enregistrement d'une course (réassort automatique), historique d'achats, mise à jour
 d'un article, notes du foyer, historique des repas, planning. Parcours type et détails :
-[../back/docs/mcp.md](../back/docs/mcp.md).
+[../back/docs/mcp.md](../back/docs/mcp.md). Mode d'emploi et skills : [utiliser-avec-claude.md](utiliser-avec-claude.md).
 
 Règles données à Claude : appeler `get_shopping_context` avant les courses ; pas de fruits frais au drive ; après la
 commande, `record_shopping_trip` avec les produits réellement mis au panier (nom générique + libellé exact du magasin).

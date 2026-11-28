@@ -36,6 +36,6 @@ try {
 finally {
     Pop-Location
     if ($api -and -not $api.HasExited) {
-        taskkill /PID $api.Id /T /F 2>$null | Out-Null
+        cmd.exe /c "taskkill /PID $($api.Id) /T /F >nul 2>&1"
     }
 }

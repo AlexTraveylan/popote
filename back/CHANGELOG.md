@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.0 — 2026-11-28
+
+- Outils MCP `suggest_recipes` (idées du jour, `cookable_only`), `mark_cooked` (« j'ai cuisiné ») et
+  `set_recipe_preference` (j'aime / j'aime pas, suppression si personne n'aime). Instructions MCP complétées.
+
 ## 0.3.1 — 2026-11-28
 
 - Intégré au monorepo `popote` (dossier `back/`) ; scripts de lancement déplacés à la racine.

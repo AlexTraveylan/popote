@@ -7,6 +7,7 @@ from mcp.server.mcpserver import MCPServer
 from pydantic import BaseModel
 
 from src.container import Container
+from src.domain.constants import SUGGESTION_POOL_LIMIT
 from src.domain.entities import (
     CookLog,
     HouseholdNote,
@@ -23,6 +24,8 @@ from src.domain.entities import (
     StockItem,
 )
 from src.domain.shopping import PantryOverview, ShoppingContext
+from src.domain.suggestions import Suggestion, SuggestionCriteria
+from src.use_cases.recipe_service import PreferenceOutcome
 from src.use_cases.shopping_service import PurchaseRecord
 from src.use_cases.stock_service import NewStockItem, StockItemPatch
 
@@ -33,6 +36,10 @@ cuisiné cette semaine et ces 30 derniers jours, les goûts de chacun, les notes
 Règles : les fruits frais (to_buy_fresh_market) ne s'achètent pas au drive ; to_buy_other vient d'un autre fournisseur.
 Après la commande : appelle record_shopping_trip avec les produits réellement mis au panier (stock_name = nom générique
 de l'ingrédient, product_name = libellé exact du magasin). Le stock se met à jour tout seul.
+Ne valide jamais une commande et ne paie jamais : l'utilisateur le fait lui-même.
+Pour savoir quoi cuisiner : suggest_recipes (cookable = tous les ingrédients requis sont à la maison).
+Quand quelqu'un a cuisiné une recette : mark_cooked (décompte les ingrédients de la famille cuisine).
+Goûts : set_recipe_preference (j'aime / j'aime pas) ; une recette que tous les membres n'aiment pas est supprimée.
 Quand une recette est discutée avec l'utilisateur, ajoute-la avec add_recipe (noms d'ingrédients génériques)."""
 
 
@@ -47,6 +54,15 @@ class RecipeOverview(BaseModel):
     fans: list[str]
     dislikes: list[str]
     ingredients: list[str]
+
+
+class SuggestionOverview(BaseModel):
+    recipe_id: UUID
+    title: str
+    prep_minutes: int
+    cookable: bool
+    missing: list[str]
+    reasons: list[str]
 
 
 class TripRecorded(BaseModel):
@@ -67,6 +83,17 @@ def _overview(recipe: Recipe) -> RecipeOverview:
         fans=recipe.fans,
         dislikes=recipe.dislikes,
         ingredients=[ingredient.name for ingredient in recipe.ingredients],
+    )
+
+
+def _suggestion_overview(suggestion: Suggestion) -> SuggestionOverview:
+    return SuggestionOverview(
+        recipe_id=suggestion.recipe.id,
+        title=suggestion.recipe.title,
+        prep_minutes=suggestion.recipe.prep_minutes,
+        cookable=suggestion.availability.cookable,
+        missing=suggestion.availability.missing,
+        reasons=suggestion.reasons,
     )
 
 
@@ -91,7 +118,7 @@ def build_mcp_server(container_provider: Callable[[], Container]) -> MCPServer:
 
     @server.tool(
         description=(
-            "Liste les recettes du foyer, filtrables par membre (qui sait la faire ou l'aime), tag, rapidité et saison. "
+            "Liste les recettes du foyer, filtrables par membre (qui la fait ou l'aime), tag, rapidité et saison. "
             "seasons vide = recette de toute l'année ; le filtre season garde aussi ces recettes-là."
         )
     )
@@ -104,12 +131,72 @@ def build_mcp_server(container_provider: Callable[[], Container]) -> MCPServer:
         recipes = await container_provider().recipe_service.list_recipes(member, tag, quick_only, season)
         return [_overview(recipe) for recipe in recipes]
 
+    @server.tool(
+        description=(
+            "Idées de recettes pour aujourd'hui, classées (stock, à finir vite, variété, saison, goûts du membre). "
+            "cookable_only=true garde celles dont tous les ingrédients requis sont à la maison. "
+            "Les recettes que le membre n'aime pas sont exclues ; les desserts seulement avec tag=dessert."
+        )
+    )
+    async def suggest_recipes(
+        member: str | None = None,
+        cookable_only: bool = True,
+        quick_only: bool = False,
+        liked_only: bool = False,
+        tag: RecipeTag | None = None,
+        season: Season | None = None,
+        limit: int = 10,
+    ) -> list[SuggestionOverview]:
+        criteria = SuggestionCriteria(
+            today=_today(),
+            member=member,
+            quick_only=quick_only,
+            only_liked=liked_only,
+            tag=tag,
+            season=season,
+            limit=SUGGESTION_POOL_LIMIT,
+        )
+        suggestions = await container_provider().suggestion_service.suggest(criteria)
+        kept = [suggestion for suggestion in suggestions if suggestion.availability.cookable or not cookable_only]
+        return [_suggestion_overview(suggestion) for suggestion in kept[:limit]]
+
+    @server.tool(
+        description=(
+            "« J'ai cuisiné ça » : enregistre le repas pour ce membre et décompte du stock les ingrédients de la "
+            "famille cuisine (pas les basiques). servings vide = portions de la recette."
+        )
+    )
+    async def mark_cooked(
+        recipe_id: UUID,
+        member: str,
+        servings: int | None = None,
+        cooked_on: date | None = None,
+    ) -> CookLog:
+        return await container_provider().cooking_service.cook(recipe_id, member, servings, cooked_on or _today())
+
+    @server.tool(
+        description=(
+            "J'aime / j'aime pas d'un membre sur une recette (exclusifs). Si tous les membres n'aiment pas, "
+            "la recette est supprimée (deleted=true)."
+        )
+    )
+    async def set_recipe_preference(
+        recipe_id: UUID,
+        member: str,
+        likes: bool | None = None,
+        dislikes: bool | None = None,
+    ) -> PreferenceOutcome:
+        return await container_provider().recipe_service.set_preference(recipe_id, member, None, likes, dislikes)
+
     @server.tool(description="Recette complète : ingrédients avec quantités, étapes, tags, membres.")
     async def get_recipe(recipe_id: UUID) -> Recipe:
         return await container_provider().recipe_service.get(recipe_id)
 
     @server.tool(
-        description="Ajoute une recette discutée avec l'utilisateur. cooks = qui sait la faire, fans = qui l'aime."
+        description=(
+            "Ajoute une recette discutée avec l'utilisateur (noms d'ingrédients génériques, seasons vide = toute "
+            "l'année). fans = membres qui l'aiment ; cooks peut rester vide."
+        )
     )
     async def add_recipe(
         recipe: RecipeContent,

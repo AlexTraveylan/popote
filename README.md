@@ -21,9 +21,11 @@ Pas de comptes : chaque appareil choisit qui il est (gardé dans le navigateur).
 | [`back/`](back/) | API FastAPI + serveur MCP (`/mcp`) + SQLite. Python 3.14, uv, architecture hexagonale | [back/README.md](back/README.md), [back/docs/](back/docs/index.md) |
 | [`front/`](front/) | Interface React 19 + Vite + Effect, servie sur le port 5173 | [front/README.md](front/README.md) |
 | [`scripts/`](scripts/) | Installation, lancement, démarrage automatique, sauvegarde (PowerShell, Windows) | [docs/exploitation.md](docs/exploitation.md) |
-| [`docs/`](docs/) | Installation sur un nouveau PC, exploitation, fonctionnement et choix | voir ci-dessous |
+| [`docs/`](docs/) | Installation sur un nouveau PC, exploitation, Claude, fonctionnement et choix | voir ci-dessous |
+| [`.claude/skills/`](.claude/skills/), [`.mcp.json`](.mcp.json) | Skills Claude (courses, cuisine, recettes, exploitation) et config MCP du projet | [docs/utiliser-avec-claude.md](docs/utiliser-avec-claude.md) |
 
-Le « MCP » n'est pas un programme à part : il est servi par le back-end, sur `http://<pc>:8000/mcp`.
+Le « MCP » n'est pas un programme à part : il est servi par le back-end, sur `http://<pc>:8000/mcp`. Pour brancher
+Claude : `scripts\install-claude.ps1` (voir [docs/utiliser-avec-claude.md](docs/utiliser-avec-claude.md)).
 
 ## Documentation
 
@@ -31,6 +33,7 @@ Le « MCP » n'est pas un programme à part : il est servi par le back-end, sur 
 |---|---|
 | [docs/installation.md](docs/installation.md) | Installer Popote sur un PC Windows toujours allumé, pas à pas |
 | [docs/exploitation.md](docs/exploitation.md) | Démarrer, arrêter, mettre à jour, sauvegarder, dépanner, brancher Claude |
+| [docs/utiliser-avec-claude.md](docs/utiliser-avec-claude.md) | Brancher Claude (MCP + skills) et s'en servir : courses, « on mange quoi ? », recettes |
 | [docs/fonctionnement.md](docs/fonctionnement.md) | Ce que fait l'app, ses règles métier et pourquoi ces choix |
 | [CLAUDE.md](CLAUDE.md) | Consignes pour une session Claude Code qui travaille sur ce dépôt |
 

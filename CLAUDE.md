@@ -11,7 +11,8 @@ métier et la raison des choix avant de changer un comportement.
 | `back/` | FastAPI, SQLModel/SQLite, MCP (`/mcp`), OpenAI, Python 3.14 + uv, hexagonal | [back/CLAUDE.md](back/CLAUDE.md), [back/docs/index.md](back/docs/index.md) |
 | `front/` | React 19, Vite, TypeScript, Effect, TanStack Query | [front/CLAUDE.md](front/CLAUDE.md) |
 | `scripts/` | PowerShell 5.1 (Windows) : install, start, start-background, stop, status, autostart, pare-feu, sauvegarde, restauration, update, validate | [docs/exploitation.md](docs/exploitation.md) |
-| `docs/` | Installation d'un nouveau PC, exploitation, fonctionnement | — |
+| `docs/` | Installation d'un nouveau PC, exploitation, Claude (MCP + skills), fonctionnement | — |
+| `.claude/skills/`, `.mcp.json` | Skills Popote pour Claude et config MCP du projet | [docs/utiliser-avec-claude.md](docs/utiliser-avec-claude.md) |
 
 ## Commandes
 
@@ -30,6 +31,8 @@ métier et la raison des choix avant de changer un comportement.
   (`uv version --bump` dans `back`, `npm version --no-git-tag-version` dans `front`).
 - Scripts PowerShell : compatibles Windows PowerShell 5.1, enregistrés en UTF-8 avec BOM et fins de ligne CRLF ;
   appeler `npm.cmd` (pas `npm`, bloqué par la politique d'exécution par défaut).
+- Un outil MCP ajouté ou modifié → mettre à jour `back/docs/mcp.md`, `docs/utiliser-avec-claude.md` et le skill concerné
+  (`.claude/skills/popote-*/SKILL.md`).
 - Messages de commit en français, préfixe conventionnel (`feat:`, `fix:`, `docs:`, `chore:`).
 
 ## Données privées en exploitation

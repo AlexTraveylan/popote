@@ -10,3 +10,6 @@ private/
 *.swp
 .DS_Store
 Thumbs.db
+
+# Réglages Claude Code propres à un poste
+.claude/settings.local.json
