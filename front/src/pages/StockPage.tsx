@@ -1,7 +1,7 @@
 import { type FormEvent, useMemo, useState } from "react"
 
 import { api, type NewStockItem, type StockPatch } from "../api/client"
-import { useApiMutation, useStock } from "../api/hooks"
+import { blockingError, useApiMutation, useStock } from "../api/hooks"
 import type { ShoppingChannel, StockCategory, StockItem, StockKind } from "../api/schemas"
 import { Sheet } from "../components/Sheet"
 import { SwipeToDelete } from "../components/SwipeToDelete"
@@ -426,7 +426,7 @@ export function StockPage() {
         </Chip>
       </div>
 
-      <ErrorNote error={stock.error} />
+      <ErrorNote error={blockingError(stock)} />
       {stock.isPending && <Loading />}
       {stock.data && groups.length === 0 && <Empty>Rien ici pour le moment.</Empty>}
       {groups.map(([category, items]) => (

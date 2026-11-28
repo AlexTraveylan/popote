@@ -1,7 +1,7 @@
 import { type FormEvent, useState } from "react"
 
 import { api } from "../api/client"
-import { useApiMutation, useNotes, useOverview, useStock, useTrips } from "../api/hooks"
+import { blockingError, useApiMutation, useNotes, useOverview, useStock, useTrips } from "../api/hooks"
 import type { ToBuyItem } from "../api/schemas"
 import { Empty, ErrorNote, Loading } from "../components/ui"
 import { formatShortDay } from "../lib/dates"
@@ -78,7 +78,7 @@ function NotesBlock() {
           Retenir
         </button>
       </form>
-      <ErrorNote error={notes.error ?? add.error} />
+      <ErrorNote error={blockingError(notes) ?? add.error} />
       <ul className="note-list">
         {notes.data?.map((note) => (
           <li key={note.id}>
@@ -127,7 +127,7 @@ export function ShoppingPage() {
         <code className="selectable">{mcpUrl}</code>
       </section>
 
-      <ErrorNote error={overview.error} />
+      <ErrorNote error={blockingError(overview)} />
       {overview.isPending && <Loading />}
       {nothingToBuy && <Empty>Rien n'est signalé à racheter. Coche « bientôt plus » dans le stock.</Empty>}
       {overview.data && (
@@ -154,7 +154,7 @@ export function ShoppingPage() {
 
       <section className="block">
         <h2>Historique des courses</h2>
-        <ErrorNote error={trips.error} />
+        <ErrorNote error={blockingError(trips)} />
         {trips.data && trips.data.length === 0 && <Empty>Aucune course enregistrée.</Empty>}
         <ul className="trip-list">
           {trips.data?.map((trip) => (

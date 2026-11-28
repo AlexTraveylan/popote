@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react"
 
-import { useRecipes, useSuggestions } from "../api/hooks"
+import { blockingError, useRecipes, useSuggestions } from "../api/hooks"
 import type { RecipeTag, Season } from "../api/schemas"
 import { NewRecipeSheet } from "../components/NewRecipeSheet"
 import { RecipeCard } from "../components/RecipeCard"
@@ -94,7 +94,7 @@ export function TodayPage() {
         ))}
       </div>
 
-      <ErrorNote error={filtered.error ?? everything.error} />
+      <ErrorNote error={blockingError(filtered) ?? blockingError(everything)} />
       {filtered.isPending && <Loading />}
       {filtered.data && visible.length === 0 && (
         <Empty>

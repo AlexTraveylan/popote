@@ -1,7 +1,7 @@
 import { Option } from "effect"
 import { useCallback, useEffect, useMemo, useState } from "react"
 
-import { useHousehold } from "./api/hooks"
+import { blockingError, useHousehold } from "./api/hooks"
 import { ErrorNote, Loading } from "./components/ui"
 import { today } from "./lib/dates"
 import { readStoredMember, resolveMember, storeMember } from "./lib/member"
@@ -85,13 +85,15 @@ export function App() {
     [member, members, household.data, pick],
   )
 
+  const householdError = blockingError(household)
+
   if (household.isPending) return <Loading label="Connexion à Popote…" />
-  if (household.error) {
+  if (householdError) {
     return (
       <main className="gate">
         <div className="gate-card">
           <h1>Popote est injoignable</h1>
-          <ErrorNote error={household.error} />
+          <ErrorNote error={householdError} />
           <p className="muted">Vérifie que le back-end tourne (scripts\start.ps1) puis recharge la page.</p>
         </div>
       </main>

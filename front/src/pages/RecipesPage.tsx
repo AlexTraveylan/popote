@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react"
 
-import { useRecipes } from "../api/hooks"
+import { blockingError, useRecipes } from "../api/hooks"
 import type { Recipe, RecipeTag, Season } from "../api/schemas"
 import { NewRecipeSheet } from "../components/NewRecipeSheet"
 import { RecipeCard } from "../components/RecipeCard"
@@ -96,7 +96,7 @@ export function RecipesPage() {
         ))}
       </div>
 
-      <ErrorNote error={recipes.error} />
+      <ErrorNote error={blockingError(recipes)} />
       {recipes.isPending && <Loading />}
       {recipes.data && visible.length === 0 && <Empty>Aucune recette trouvée.</Empty>}
       <p className="muted small">

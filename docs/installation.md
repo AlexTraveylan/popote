@@ -118,6 +118,17 @@ L'adresse `192.168.x.y` du PC peut changer quand la box redémarre. Dans l'inter
 `mafreebox.freebox.fr` → Paramètres → DHCP → baux statiques), réserver l'adresse actuelle pour ce PC. Ensuite, sur
 chaque téléphone : ouvrir `http://<ip>:5173` et « Ajouter à l'écran d'accueil » pour avoir une icône.
 
+### Accès hors de la maison (facultatif, Tailscale)
+
+Popote n'a pas d'authentification : ne jamais l'ouvrir sur internet (pas de redirection de port sur la box). Pour y
+accéder de partout, passer par [Tailscale](https://tailscale.com) (réseau privé limité aux appareils du compte) :
+
+- Tailscale sur le PC (Windows) : `tailscale serve --bg --tcp 5173 tcp://127.0.0.1:5173`, puis ouvrir
+  `http://<ip-tailscale-du-pc>:5173` sur le téléphone (Tailscale actif).
+- Tailscale déjà installé dans un WSL du même PC : le relais se fait depuis WSL vers l'adresse réseau local du PC,
+  `sudo tailscale serve --bg --tcp 5173 tcp://<ip-du-pc>:5173` (d'où l'intérêt de l'adresse fixe ci-dessus).
+- Utiliser l'adresse IP Tailscale, pas le nom `*.ts.net` : `vite preview` refuse les noms d'hôte qu'il ne connaît pas.
+
 ## 8. Brancher Claude sur le MCP
 
 Sur le PC serveur, avec Claude Code installé, le plus simple (skills + MCP) :

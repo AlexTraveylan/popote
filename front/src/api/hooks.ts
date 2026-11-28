@@ -1,7 +1,9 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import type { Effect } from "effect"
 
 import { api, type ApiError, runApi, type SuggestionQuery } from "./client"
+
+export { blockingError } from "../lib/queries"
 
 export const useHousehold = () =>
   useQuery({ queryKey: ["household"], queryFn: () => runApi(api.household()) })
@@ -9,12 +11,20 @@ export const useHousehold = () =>
 export const useStock = () => useQuery({ queryKey: ["stock"], queryFn: () => runApi(api.stock()) })
 
 export const useOverview = (day: string) =>
-  useQuery({ queryKey: ["overview", day], queryFn: () => runApi(api.overview(day)) })
+  useQuery({
+    queryKey: ["overview", day],
+    queryFn: () => runApi(api.overview(day)),
+    placeholderData: keepPreviousData,
+  })
 
 export const useRecipes = () => useQuery({ queryKey: ["recipes"], queryFn: () => runApi(api.recipes()) })
 
 export const useSuggestions = (query: SuggestionQuery) =>
-  useQuery({ queryKey: ["suggestions", query], queryFn: () => runApi(api.suggestions(query)) })
+  useQuery({
+    queryKey: ["suggestions", query],
+    queryFn: () => runApi(api.suggestions(query)),
+    placeholderData: keepPreviousData,
+  })
 
 export const useAvailability = (recipeId: string, day: string) =>
   useQuery({

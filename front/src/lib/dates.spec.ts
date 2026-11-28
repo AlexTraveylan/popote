@@ -3,8 +3,17 @@ import { describe, expect, it } from "vitest"
 import { addDays, daysBetween, expiryLabel, relativeDay, seasonOf } from "./dates"
 import { categoryAfterKindChange, formatQuantity, seasonsSummary } from "./labels"
 import { resolveMember } from "./member"
+import { blockingError } from "./queries"
 import { searchKey } from "./search"
 import { Option } from "effect"
+
+describe("query errors", () => {
+  it("only blocks the screen when nothing is loaded yet", () => {
+    expect(blockingError({ data: undefined, error: "réseau" })).toBe("réseau")
+    expect(blockingError({ data: [], error: "réseau" })).toBeNull()
+    expect(blockingError({ data: undefined, error: null })).toBeNull()
+  })
+})
 
 describe("stock category", () => {
   it("follows the family until the user picks a shelf", () => {

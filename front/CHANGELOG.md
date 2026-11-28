@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.3 — 2026-11-28
+
+- Réseau lent ou instable (accès à distance) : une erreur passagère ne remplace plus l'app par « Popote est
+  injoignable » ni n'affiche de bandeau quand des données sont déjà là (`blockingError`) ; 3 nouvelles tentatives au
+  lieu d'une ; les suggestions et la vue courses gardent l'ancien résultat pendant le rechargement (plus de liste vide).
+- Écran d'accueil iPhone / Android : `manifest.webmanifest` (plein écran), icônes PNG (`apple-touch-icon`, 192, 512,
+  maskable).
+
 ## 0.3.2 — 2026-11-28
 
 - Stock, nouvel article : changer la famille n'écrase plus le rayon choisi à la main (il ne suit la famille que s'il
