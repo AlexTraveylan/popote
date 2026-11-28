@@ -68,7 +68,7 @@ sont faits pour Claude Code ; dans Claude Desktop, demander simplement en langag
 | « C'est commandé » / « J'ai fait les courses au marché : … » | `popote-courses` | Enregistre ce qui a été acheté, le stock se met à jour |
 | « On mange quoi ce soir ? » / « Une idée rapide avec ce qu'on a ? » | `popote-cuisine` | Recettes faisables tout de suite, classées, avec ce qui manque sinon |
 | « J'ai fait le lomo saltado » | `popote-cuisine` | Enregistre le repas, décompte les ingrédients de la famille cuisine |
-| « Carla n'aime pas les endives au jambon » | `popote-cuisine` | « J'aime pas » pour Carla ; supprime la recette si personne ne l'aime |
+| « Sam n'aime pas les endives au jambon » | `popote-cuisine` | « J'aime pas » pour Sam ; supprime la recette si personne ne l'aime |
 | « Il n'y a plus de sel » | `popote-cuisine` | Coche « bientôt plus » sur le sel |
 | « Ajoute cette recette à Popote » (texte, photo, lien) | `popote-recette` | Met la recette au format Popote, te la montre, l'ajoute |
 | « Popote ne marche plus » / « Mets Popote à jour » / « Sauvegarde Popote » | `popote-exploitation` | Diagnostique avec `status.ps1` et les journaux, lance le bon script |
