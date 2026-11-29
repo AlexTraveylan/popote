@@ -12,7 +12,7 @@ que Popote est arrêté ou injoignable (voir `docs/exploitation.md` du dépôt P
 
 Appeler `get_shopping_context`. Il donne :
 
-- `to_buy_drive` : à racheter au drive, avec `preferred_product` (libellé déjà acheté par le passé) ;
+- `to_buy_drive` : à racheter au drive, avec `preferred_product` (libellé déjà acheté par le passé); `reason` « sous le minimum » = article mangé aussi hors recettes (petit-déj…), en prendre assez pour repasser nettement au-dessus de `min_quantity` ;
 - `to_buy_fresh_market` (fruits frais, marché) et `to_buy_other` (autre fournisseur) : **jamais au drive** ;
 - `expiring_soon`, `in_stock`, `cooked_this_week`, `most_cooked_recently`, `member_tastes` (likes / dislikes),
   `notes` (préférences, budget, magasin habituel), `recent_trips`, `guidance`.

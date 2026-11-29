@@ -63,6 +63,20 @@ class TestShoppingService:
         assert stock["potimarron"].unit == "piece"
         assert trip.computed_total == round(2.76 * 2 + 4.65 + 2.49, 2)
 
+    async def test_context_lists_items_below_their_minimum(self) -> None:
+        # Given
+        container = build_container()
+        await container.stock_service.add(NewStockItem(name="oeufs", quantity=4, unit="piece", min_quantity=6))
+        await container.stock_service.add(NewStockItem(name="farine", quantity=500, unit="g", min_quantity=250))
+
+        # When
+        overview = await container.stock_service.overview(TODAY)
+
+        # Then
+        assert [(item.name, item.reason, item.min_quantity) for item in overview.to_buy_drive] == [
+            ("oeufs", "sous le minimum", 6),
+        ]
+
     async def test_context_separates_drive_market_and_other_suppliers(self) -> None:
         # Given
         container = build_container()

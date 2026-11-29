@@ -34,6 +34,11 @@ l'historique des conversations qui l'ont construit. Détail technique : [../back
 - **La famille décide du suivi** : tout ce qui est en **cuisine** se suit avec la quantité (et la date), tout le reste
   juste avec « bientôt plus ». Un article sans quantité n'a rien à faire en cuisine : il est rangé dans les basiques
   (ex. herbes surgelées). Ajouter un article n'est pas un achat.
+- Un aliment qui sert **dans une recette** va en cuisine, même s'il sert aussi au petit-déj (œufs, bacon, pain de
+  mie) : un seul compteur, décompté par « J'ai cuisiné » et à la main (−) pour le petit-déj. Petit-déj et goûters ne
+  garde que ce qui ne sert jamais en recette (céréales, compotes, biscuits).
+- **Minimum à garder** (cuisine, facultatif) : en dessous, l'article passe tout seul « à racheter » (« sous le
+  minimum »), sans attendre qu'il soit épuisé. Utile pour ce qu'on mange aussi hors recettes.
 - Le **rayon** (fruits et légumes, crèmerie, surgelés…) ne sert qu'à ranger la liste de courses ; le formulaire ne
   propose que les rayons qui ont du sens pour la famille (aucun choix pour les fruits).
 - La recherche du stock porte sur **toutes les familles** ; le filtre « À racheter » aussi.

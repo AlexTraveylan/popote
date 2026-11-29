@@ -35,6 +35,7 @@ const restorable = (item: StockItem): NewStockItem => ({
   unit: item.unit,
   expires_on: item.expires_on,
   running_low: item.running_low,
+  min_quantity: item.min_quantity,
 })
 
 function StockRow({
@@ -83,6 +84,7 @@ function StockRow({
           </Badge>
         )}
         {item.is_out && <Badge tone="bad">épuisé</Badge>}
+        {item.below_minimum && !item.is_out && <Badge tone="warn">sous le minimum</Badge>}
         {item.channel !== "drive" && <Badge>{CHANNEL_LABELS[item.channel]}</Badge>}
       </button>
       {item.quantity !== null && (
@@ -126,6 +128,7 @@ type Draft = {
   quantity: string
   unit: string
   expiresOn: string
+  minQuantity: string
   runningLow: boolean
 }
 
@@ -137,8 +140,15 @@ const draftFrom = (item: StockItem | null, kind: StockKind): Draft => ({
   quantity: item?.quantity === null || item?.quantity === undefined ? "" : String(item.quantity),
   unit: item?.unit ?? "",
   expiresOn: item?.expires_on ?? "",
+  minQuantity:
+    item?.min_quantity === null || item?.min_quantity === undefined ? "" : String(item.min_quantity),
   runningLow: item?.running_low ?? false,
 })
+
+const parseAmount = (value: string): number | null => {
+  const parsed = Number.parseFloat(value.replace(",", "."))
+  return Number.isFinite(parsed) ? parsed : null
+}
 
 function StockItemSheet({
   item,
@@ -157,9 +167,9 @@ function StockItemSheet({
   const shelves = categoryOptions(draft.kind, draft.category)
 
   const save = useApiMutation((value: Draft) => {
-    const parsed = Number.parseFloat(value.quantity.replace(",", "."))
     const counted = tracksQuantity(value.kind)
-    const quantity = counted && Number.isFinite(parsed) ? parsed : null
+    const quantity = counted ? parseAmount(value.quantity) : null
+    const minQuantity = counted ? parseAmount(value.minQuantity) : null
     const expiresOn = counted ? value.expiresOn : ""
     const common = {
       name: value.name.trim(),
@@ -174,6 +184,7 @@ function StockItemSheet({
         quantity,
         unit: quantity === null ? null : value.unit.trim() || null,
         expires_on: expiresOn || null,
+        min_quantity: minQuantity,
       })
     }
     return api.updateStockItem(item.id, {
@@ -181,6 +192,7 @@ function StockItemSheet({
       unit: value.unit.trim() || undefined,
       ...(quantity === null ? { clear_quantity: true } : { quantity }),
       ...(expiresOn ? { expires_on: expiresOn } : { clear_expiry: true }),
+      ...(minQuantity === null ? { clear_min_quantity: true } : { min_quantity: minQuantity }),
     })
   })
   const remove = useApiMutation(() => api.deleteStockItem(item?.id ?? ""))
@@ -306,6 +318,20 @@ function StockItemSheet({
                 onChange={(event) => set({ expiresOn: event.target.value })}
               />
             </label>
+            <label className="field">
+              <span>Minimum à garder (facultatif)</span>
+              <input
+                id="stock-min-quantity"
+                inputMode="decimal"
+                placeholder="Ex. 6 pour les œufs du petit-déj"
+                value={draft.minQuantity}
+                onChange={(event) => set({ minQuantity: event.target.value })}
+              />
+            </label>
+            <p className="hint">
+              En dessous, l'article passe tout seul dans les courses. Utile pour ce qu'on mange aussi hors
+              recettes.
+            </p>
           </>
         )}
 

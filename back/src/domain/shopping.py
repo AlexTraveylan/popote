@@ -24,6 +24,8 @@ SHOPPING_GUIDANCE: Final = [
     "Ne mets dans le panier du drive que les articles de to_buy_drive, plus ce qu'il faut pour les recettes prévues.",
     "Les articles de to_buy_fresh_market (fruits frais) ne s'achètent jamais au drive : liste-les à part.",
     "Les articles de to_buy_other viennent d'un autre fournisseur : ne les ajoute pas au panier.",
+    "Un article « sous le minimum » (min_quantity) sert aussi hors recettes (petit-déj…) : achètes-en "
+    "assez pour repasser nettement au-dessus du minimum.",
     "Privilégie preferred_products (les produits déjà achetés) avant de chercher d'autres références.",
     "Après la commande, appelle record_shopping_trip avec les produits réellement mis au panier.",
 ]
@@ -47,6 +49,9 @@ class ToBuyItem(BaseModel):
     channel: ShoppingChannel
     reason: str
     preferred_product: str | None = None
+    quantity: float | None = None
+    unit: str | None = None
+    min_quantity: float | None = None
 
 
 class PreferredProduct(BaseModel):
@@ -152,14 +157,25 @@ def preferred_products(trips: list[ShoppingTrip]) -> list[PreferredProduct]:
     return products[:FAVORITE_PRODUCTS_LIMIT]
 
 
+def _restock_reason(item: StockItem) -> str:
+    if item.is_out:
+        return "épuisé"
+    if item.below_minimum:
+        return "sous le minimum"
+    return "bientôt fini"
+
+
 def _to_buy(item: StockItem, products: dict[str, str]) -> ToBuyItem:
     return ToBuyItem(
         name=item.name,
         kind=item.kind,
         category=item.category,
         channel=item.channel,
-        reason="épuisé" if item.is_out else "bientôt fini",
+        reason=_restock_reason(item),
         preferred_product=products.get(item.key),
+        quantity=item.quantity,
+        unit=item.unit,
+        min_quantity=item.min_quantity,
     )
 
 

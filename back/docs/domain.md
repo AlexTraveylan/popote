@@ -9,13 +9,17 @@
 | `category` | Rayon du magasin, ordonne la liste de courses. Le front ne propose que les rayons qui ont du sens pour la famille |
 | `quantity` / `unit` | `None` = non suivi (seul le drapeau compte). Unités normalisées (`units.py`) : g, kg, ml, cl, l, piece… |
 | `running_low` | Case « bientôt plus » : l'article part dans la liste à racheter |
+| `min_quantity` | Stock minimum à garder (cuisine seulement, même unité que `quantity`) ; en dessous, `below_minimum` |
 | `expires_on` | Date limite ; « à finir vite » si ≤ `EXPIRING_SOON_DAYS` jours |
 
 **La famille décide du suivi** (`StockItem.follow_kind_tracking`, appliqué par `StockService.add/update`) : seul
 `ingredient` (« Cuisine ») garde quantité, unité et date ; un `ingredient` sans quantité est rangé en `basique` ;
-les autres familles n'ont que la case « bientôt plus ».
+les autres familles n'ont que la case « bientôt plus » (et perdent `min_quantity`). Un aliment qui sert en recette
+va en cuisine même s'il sert aussi au petit-déj (œufs, bacon, pain de mie) : un seul compteur.
 
-`needs_restock = running_low or quantity <= 0`. `restock()` (achat) remet `running_low` à faux, ajoute la quantité
+`needs_restock = running_low or quantity <= 0 or quantity < min_quantity`. Raison dans la liste à racheter
+(`shopping.py:_restock_reason`) : « épuisé », « sous le minimum », « bientôt fini » ; `ToBuyItem` porte aussi
+`quantity`, `unit`, `min_quantity` pour doser l'achat. `restock()` (achat) remet `running_low` à faux, ajoute la quantité
 convertie et garde la date la plus proche si du stock restait.
 
 ## Correspondance ingrédient ↔ stock (`availability.py`, `names.py`)

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.0 — 2026-11-30
+
+- Stock : seuil `min_quantity` (cuisine) ; en dessous, `below_minimum` et l'article passe à racheter avec la raison
+  « sous le minimum » (`ToBuyItem` porte `quantity`, `unit`, `min_quantity`). MCP `update_stock_item(min_quantity)`.
+
 ## 0.6.0 — 2026-11-29
 
 - Suppression de la notion « sait faire » (`Recipe.cooks`) : retirée du modèle, de l'API (`cooks`, `can_cook`), du MCP

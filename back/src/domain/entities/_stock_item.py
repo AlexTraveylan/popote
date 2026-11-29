@@ -58,6 +58,7 @@ class StockItem(BaseModel):
     unit: str | None = None
     expires_on: date | None = None
     running_low: bool = False
+    min_quantity: float | None = None
     updated_at: datetime = Field(default_factory=_now)
 
     @property
@@ -79,17 +80,24 @@ class StockItem(BaseModel):
 
     @computed_field
     @property
+    def below_minimum(self) -> bool:
+        return self.quantity is not None and self.min_quantity is not None and self.quantity < self.min_quantity
+
+    @computed_field
+    @property
     def needs_restock(self) -> bool:
-        return self.running_low or self.is_out
+        return self.running_low or self.is_out or self.below_minimum
 
     def follow_kind_tracking(self) -> None:
         if self.kind is not StockKind.INGREDIENT:
             self.quantity = None
             self.unit = None
             self.expires_on = None
+            self.min_quantity = None
         elif self.quantity is None:
             self.kind = StockKind.STAPLE
             self.expires_on = None
+            self.min_quantity = None
 
     def expires_within(self, today: date, days: int) -> bool:
         if self.expires_on is None or not self.is_available:

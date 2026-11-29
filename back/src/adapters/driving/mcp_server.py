@@ -239,7 +239,9 @@ def build_mcp_server(container_provider: Callable[[], Container]) -> MCPServer:
             "kind, category et channel vides : inchangés pour un article existant, valeurs par défaut "
             "(autre, circuit déduit de kind) pour un nouvel article. La famille décide du suivi : seul "
             "kind=ingredient (Cuisine) garde quantité, unité et date ; un ingrédient sans quantité est rangé "
-            "en basique, et les autres familles ne suivent que running_low."
+            "en basique, et les autres familles ne suivent que running_low. min_quantity (même unité que la "
+            "quantité, Cuisine seulement) : stock minimum à garder, en dessous l'article passe à racheter "
+            "(ex. œufs mangés aussi au petit-déj)."
         )
     )
     async def update_stock_item(
@@ -251,6 +253,7 @@ def build_mcp_server(container_provider: Callable[[], Container]) -> MCPServer:
         kind: StockKind | None = None,
         category: StockCategory | None = None,
         channel: ShoppingChannel | None = None,
+        min_quantity: float | None = None,
     ) -> StockItem:
         service = container_provider().stock_service
         existing = await service.find_by_name(name)
@@ -265,6 +268,7 @@ def build_mcp_server(container_provider: Callable[[], Container]) -> MCPServer:
                     unit=unit,
                     expires_on=expires_on,
                     running_low=running_low or False,
+                    min_quantity=min_quantity,
                 ),
             )
         patch = StockItemPatch(
@@ -275,6 +279,7 @@ def build_mcp_server(container_provider: Callable[[], Container]) -> MCPServer:
             unit=unit,
             running_low=running_low,
             expires_on=expires_on,
+            min_quantity=min_quantity,
         )
         return await service.update(existing.id, patch)
 

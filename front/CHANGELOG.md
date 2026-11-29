@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.0 — 2026-11-30
+
+- Stock : « Minimum à garder » dans la fiche d'un article de cuisine, badge « sous le minimum ».
+- Familles : aide « tout ce qui sert dans une recette va en cuisine, même s'il sert au petit-déj » ; rayon
+  Charcuterie proposé en Petit-déj et goûters.
+
 ## 0.5.0 — 2026-11-29
 
 - Formulaire de recette : la case « sait la faire » disparaît ; « Pour qui ? » devient « Qui l'aime ? » (une puce ♥

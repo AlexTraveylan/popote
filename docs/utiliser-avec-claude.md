@@ -86,7 +86,7 @@ Claude choisit le skill tout seul d'après la demande ; on peut aussi le forcer 
 | `set_recipe_preference` | J'aime / j'aime pas |
 | `list_recipes`, `get_recipe`, `add_recipe`, `update_recipe` | Recettes |
 | `record_shopping_trip`, `get_purchase_history` | Courses enregistrées et produits déjà achetés |
-| `update_stock_item` | Mettre à jour ou créer un article (quantité, « bientôt plus », date, famille, rayon, circuit) |
+| `update_stock_item` | Mettre à jour ou créer un article (quantité, « bientôt plus », date, famille, rayon, circuit, minimum à garder) |
 | `add_household_note` | Mémoriser une préférence du foyer |
 | `get_cooking_history` | Repas cuisinés récemment |
 | `plan_meal`, `list_planned_meals` | Planning (gardé pour compatibilité, plus utilisé par l'app) |

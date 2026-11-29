@@ -104,9 +104,12 @@ export type NewStockItem = {
   unit?: string | null
   expires_on?: string | null
   running_low?: boolean
+  min_quantity?: number | null
 }
 
-export type StockPatch = Partial<Omit<NewStockItem, "quantity" | "expires_on">> & {
+export type StockPatch = Partial<Omit<NewStockItem, "quantity" | "expires_on" | "min_quantity">> & {
+  min_quantity?: number
+  clear_min_quantity?: boolean
   quantity?: number
   clear_quantity?: boolean
   expires_on?: string

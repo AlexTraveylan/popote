@@ -77,13 +77,13 @@ class TestStockItem:
     )
     def test_only_cooking_items_keep_a_quantity(self, kind: StockKind) -> None:
         # Given
-        item = StockItem(name=fake.word(), kind=kind, quantity=2, unit="kg", expires_on=TODAY)
+        item = StockItem(name=fake.word(), kind=kind, quantity=2, unit="kg", expires_on=TODAY, min_quantity=1)
 
         # When
         item.follow_kind_tracking()
 
         # Then
-        assert (item.quantity, item.unit, item.expires_on) == (None, None, None)
+        assert (item.quantity, item.unit, item.expires_on, item.min_quantity) == (None, None, None, None)
 
     def test_cooking_item_without_quantity_becomes_staple(self) -> None:
         # Given
@@ -94,6 +94,30 @@ class TestStockItem:
 
         # Then
         assert item.kind is StockKind.STAPLE
+
+    @pytest.mark.parametrize(
+        ("quantity", "expected"),
+        [(5, True), (6, False), (12, False)],
+    )
+    def test_item_below_its_minimum_needs_restock(self, quantity: float, expected: bool) -> None:
+        # Given
+        item = StockItem(name=fake.word(), quantity=quantity, unit="piece", min_quantity=6)
+
+        # When
+        needs_restock = item.needs_restock
+
+        # Then
+        assert (item.below_minimum, needs_restock) == (expected, expected)
+
+    def test_untracked_item_is_never_below_minimum(self) -> None:
+        # Given
+        item = StockItem(name=fake.word(), min_quantity=6)
+
+        # When
+        below = item.below_minimum
+
+        # Then
+        assert not below
 
     def test_cooking_item_with_quantity_stays_in_cooking(self) -> None:
         # Given

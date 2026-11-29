@@ -62,7 +62,9 @@ export const StockItem = Schema.Struct({
   unit: Nullable(Schema.String),
   expires_on: Nullable(Schema.String),
   running_low: Schema.Boolean,
+  min_quantity: Nullable(Schema.Number),
   is_out: Schema.Boolean,
+  below_minimum: Schema.Boolean,
   needs_restock: Schema.Boolean,
 })
 export type StockItem = typeof StockItem.Type

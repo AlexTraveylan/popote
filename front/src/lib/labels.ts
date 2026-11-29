@@ -9,10 +9,11 @@ export const KIND_LABELS: Record<StockKind, string> = {
 }
 
 export const KIND_HINTS: Record<StockKind, string> = {
-  ingredient: "Ce qui se compte : quantités et dates, décomptées quand on cuisine.",
+  ingredient:
+    "Tout ce qui sert dans une recette, même si on en mange aussi au petit-déj (œufs, bacon, pain de mie) : quantités et dates.",
   basique:
     "Ce qu'on ne compte pas : sel, huile, épices, herbes surgelées… Coche « bientôt plus » pour le racheter.",
-  petit_dej_gouter: "Céréales, biscuits, compotes, yaourts à boire, jus.",
+  petit_dej_gouter: "Ce qui ne sert jamais en recette : céréales, biscuits, compotes, yaourts à boire, jus.",
   fruit: "Fruits frais, achetés au marché, jamais au drive.",
   maison: "Papier toilette, dentifrice, pastilles, croquettes…",
 }
@@ -107,7 +108,7 @@ export const KIND_CATEGORIES: Record<StockKind, readonly StockCategory[]> = {
     "autre",
   ],
   basique: ["epicerie_salee", "epicerie_sucree", "surgeles", "cremerie", "autre"],
-  petit_dej_gouter: ["epicerie_sucree", "cremerie", "pain", "boissons", "autre"],
+  petit_dej_gouter: ["epicerie_sucree", "cremerie", "charcuterie", "pain", "boissons", "autre"],
   fruit: ["fruits_legumes"],
   maison: ["entretien", "hygiene", "animaux", "autre"],
 }
