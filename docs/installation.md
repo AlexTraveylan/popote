@@ -125,8 +125,21 @@ accéder de partout, passer par [Tailscale](https://tailscale.com) (réseau priv
 
 - Tailscale sur le PC (Windows) : `tailscale serve --bg --tcp 5173 tcp://127.0.0.1:5173`, puis ouvrir
   `http://<ip-tailscale-du-pc>:5173` sur le téléphone (Tailscale actif).
-- Tailscale déjà installé dans un WSL du même PC : le relais se fait depuis WSL vers l'adresse réseau local du PC,
-  `sudo tailscale serve --bg --tcp 5173 tcp://<ip-du-pc>:5173` (d'où l'intérêt de l'adresse fixe ci-dessus).
+- Tailscale déjà installé dans un WSL du même PC : le relais se fait depuis WSL vers le PC Windows vu depuis WSL
+  (passerelle par défaut de WSL), qui reste valable en Wi-Fi comme en Ethernet. Cette adresse change quand WSL
+  redémarre : un service systemd la recalcule à chaque démarrage. Dans WSL, créer `/usr/local/bin/popote-relay`
+  (exécutable) :
+
+  ```bash
+  #!/bin/bash
+  host=$(ip route | awk '/default/{print $3; exit}')
+  tailscale serve --tcp 5173 off >/dev/null 2>&1 || true
+  tailscale serve --bg --tcp 5173 "tcp://$host:5173"
+  ```
+
+  puis un service `popote-relay.service` (`Type=oneshot`, `After=tailscaled.service`, `ExecStart=/usr/local/bin/popote-relay`,
+  `WantedBy=multi-user.target`) activé avec `sudo systemctl enable --now popote-relay`. Ne pas viser l'adresse
+  `192.168.x.y` du PC : elle change si le PC passe du Wi-Fi au câble.
 - Utiliser l'adresse IP Tailscale, pas le nom `*.ts.net` : `vite preview` refuse les noms d'hôte qu'il ne connaît pas.
 
 ## 8. Brancher Claude sur le MCP
