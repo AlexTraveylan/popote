@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.0 — 2026-11-29
+
+- Stock : la famille décide du suivi (`StockItem.follow_kind_tracking`) : seul `ingredient` garde quantité, unité et
+  date ; un ingrédient sans quantité est rangé en `basique`.
+- Génération : `use_stock=false` passe en mode exploration (`GenerationContext.explore`, ni stock ni ingrédients à
+  finir dans le contexte).
+
 ## 0.4.1 — 2026-11-28
 
 - MCP `update_stock_item` : paramètres `kind`, `category` et `channel` pour classer un article (création ou mise à

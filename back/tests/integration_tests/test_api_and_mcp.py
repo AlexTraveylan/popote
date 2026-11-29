@@ -216,8 +216,21 @@ class TestMcpServer:
         # Then
         assert item is not None
         assert item.category == category
-        assert item.kind == StockKind.INGREDIENT
+        assert item.kind == StockKind.STAPLE
         assert item.running_low is False
+
+    async def test_update_stock_item_with_quantity_goes_to_cooking(self, container: Container) -> None:
+        # Given
+        server = build_mcp_server(lambda: container)
+        name = fake.unique.word()
+
+        # When
+        await server.call_tool("update_stock_item", {"name": name, "quantity": 400, "unit": "g"})
+        item = await container.stock_service.find_by_name(name)
+
+        # Then
+        assert item is not None
+        assert (item.kind, item.quantity, item.unit) == (StockKind.INGREDIENT, 400, "g")
 
 
 def _as_json(result: object) -> object:

@@ -88,7 +88,7 @@ class TestCookingSkipsConsumables:
         container = build_container()
         await container.stock_service.add(NewStockItem(name="farine", quantity=1000, unit="g"))
         await container.stock_service.add(
-            NewStockItem(name="sucre", kind=StockKind.STAPLE, quantity=1000, unit="g"),
+            NewStockItem(name="sucre", kind=StockKind.STAPLE),
         )
         recipe = await container.recipe_service.create(
             recipe_content("Crêpes", [("farine", 250, "g"), ("sucre", 50, "g")]),
@@ -102,7 +102,7 @@ class TestCookingSkipsConsumables:
         stock = {item.name: item.quantity for item in await container.stock_service.list_items()}
 
         # Then
-        assert stock == {"farine": 750, "sucre": 1000}
+        assert stock == {"farine": 750, "sucre": None}
         assert log.not_counted == ["sucre"]
 
 

@@ -71,6 +71,7 @@ class StockService:
             expires_on=new_item.expires_on,
             running_low=new_item.running_low,
         )
+        item.follow_kind_tracking()
         await self._stock.save(item)
         return item
 
@@ -84,6 +85,7 @@ class StockService:
             updated.quantity = None
         if patch.clear_expiry:
             updated.expires_on = None
+        updated.follow_kind_tracking()
         updated.updated_at = datetime.now(UTC)
         await self._stock.save(updated)
         return updated

@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest"
 
 import { addDays, daysBetween, expiryLabel, relativeDay, seasonOf } from "./dates"
-import { categoryAfterKindChange, formatQuantity, seasonsSummary } from "./labels"
+import { categoryAfterKindChange, categoryOptions, formatQuantity, seasonsSummary } from "./labels"
 import { resolveMember } from "./member"
-import { blockingError } from "./queries"
+import { blockingError, CACHE_MAX_AGE_MS, isFresh } from "./queries"
 import { searchKey } from "./search"
 import { Option } from "effect"
 
@@ -13,6 +13,11 @@ describe("query errors", () => {
     expect(blockingError({ data: [], error: "réseau" })).toBeNull()
     expect(blockingError({ data: undefined, error: null })).toBeNull()
   })
+
+  it("keeps the saved cache for a week", () => {
+    expect(isFresh(0, CACHE_MAX_AGE_MS - 1)).toBe(true)
+    expect(isFresh(0, CACHE_MAX_AGE_MS)).toBe(false)
+  })
 })
 
 describe("stock category", () => {
@@ -20,6 +25,13 @@ describe("stock category", () => {
     expect(categoryAfterKindChange("fruits_legumes", "ingredient", "basique")).toBe("epicerie_salee")
     expect(categoryAfterKindChange("surgeles", "ingredient", "basique")).toBe("surgeles")
     expect(categoryAfterKindChange("autre", "maison", "ingredient")).toBe("autre")
+    expect(categoryAfterKindChange("surgeles", "ingredient", "maison")).toBe("entretien")
+  })
+
+  it("only offers the shelves of the family, plus the current one", () => {
+    expect(categoryOptions("fruit", "fruits_legumes")).toEqual(["fruits_legumes"])
+    expect(categoryOptions("basique", "pain")).toContain("pain")
+    expect(categoryOptions("maison", "entretien")).not.toContain("surgeles")
   })
 })
 

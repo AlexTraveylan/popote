@@ -72,6 +72,40 @@ class TestStockItem:
         assert expiring is expected
 
     @pytest.mark.parametrize(
+        "kind",
+        [StockKind.STAPLE, StockKind.BREAKFAST_SNACK, StockKind.FRUIT, StockKind.HOUSEHOLD],
+    )
+    def test_only_cooking_items_keep_a_quantity(self, kind: StockKind) -> None:
+        # Given
+        item = StockItem(name=fake.word(), kind=kind, quantity=2, unit="kg", expires_on=TODAY)
+
+        # When
+        item.follow_kind_tracking()
+
+        # Then
+        assert (item.quantity, item.unit, item.expires_on) == (None, None, None)
+
+    def test_cooking_item_without_quantity_becomes_staple(self) -> None:
+        # Given
+        item = StockItem(name=fake.word(), kind=StockKind.INGREDIENT)
+
+        # When
+        item.follow_kind_tracking()
+
+        # Then
+        assert item.kind is StockKind.STAPLE
+
+    def test_cooking_item_with_quantity_stays_in_cooking(self) -> None:
+        # Given
+        item = StockItem(name=fake.word(), quantity=3, unit="piece", expires_on=TODAY)
+
+        # When
+        item.follow_kind_tracking()
+
+        # Then
+        assert (item.kind, item.quantity, item.expires_on) == (StockKind.INGREDIENT, 3, TODAY)
+
+    @pytest.mark.parametrize(
         ("kind", "channel"),
         [
             (StockKind.FRUIT, ShoppingChannel.FRESH_MARKET),

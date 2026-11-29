@@ -10,13 +10,14 @@ import { daysBetween, expiryLabel } from "../lib/dates"
 import {
   CATEGORY_LABELS,
   categoryAfterKindChange,
+  categoryOptions,
   CHANNEL_LABELS,
   DEFAULT_CATEGORY,
   formatQuantity,
   KIND_HINTS,
   KIND_LABELS,
-  STOCK_CATEGORIES,
   STOCK_KINDS,
+  tracksQuantity,
 } from "../lib/labels"
 import { searchKey } from "../lib/search"
 import { useApp } from "../state/AppContext"
@@ -117,28 +118,22 @@ function StockRow({
   )
 }
 
-type Tracking = "flag" | "quantity"
-
 type Draft = {
   name: string
   kind: StockKind
   category: StockCategory
   channel: ShoppingChannel
-  tracking: Tracking
   quantity: string
   unit: string
   expiresOn: string
   runningLow: boolean
 }
 
-const defaultTracking = (kind: StockKind): Tracking => (kind === "ingredient" ? "quantity" : "flag")
-
 const draftFrom = (item: StockItem | null, kind: StockKind): Draft => ({
   name: item?.name ?? "",
   kind: item?.kind ?? kind,
   category: item?.category ?? DEFAULT_CATEGORY[kind],
   channel: item?.channel ?? (kind === "fruit" ? "marche" : "drive"),
-  tracking: item ? (item.quantity === null ? "flag" : "quantity") : defaultTracking(kind),
   quantity: item?.quantity === null || item?.quantity === undefined ? "" : String(item.quantity),
   unit: item?.unit ?? "",
   expiresOn: item?.expires_on ?? "",
@@ -158,11 +153,14 @@ function StockItemSheet({
   const [draft, setDraft] = useState<Draft>(draftFrom(item, kind))
   const [confirmDelete, setConfirmDelete] = useState(false)
   const set = (change: Partial<Draft>) => setDraft((current) => ({ ...current, ...change }))
+  const counted = tracksQuantity(draft.kind)
+  const shelves = categoryOptions(draft.kind, draft.category)
 
   const save = useApiMutation((value: Draft) => {
     const parsed = Number.parseFloat(value.quantity.replace(",", "."))
-    const quantity = value.tracking === "quantity" && Number.isFinite(parsed) ? parsed : null
-    const expiresOn = value.tracking === "quantity" ? value.expiresOn : ""
+    const counted = tracksQuantity(value.kind)
+    const quantity = counted && Number.isFinite(parsed) ? parsed : null
+    const expiresOn = counted ? value.expiresOn : ""
     const common = {
       name: value.name.trim(),
       kind: value.kind,
@@ -227,12 +225,7 @@ function StockItemSheet({
                 set({
                   kind: next,
                   channel: next === "fruit" ? "marche" : draft.channel,
-                  ...(item === null
-                    ? {
-                        tracking: defaultTracking(next),
-                        category: categoryAfterKindChange(draft.category, draft.kind, next),
-                      }
-                    : {}),
+                  category: categoryAfterKindChange(draft.category, draft.kind, next),
                 })
               }}
             >
@@ -243,21 +236,29 @@ function StockItemSheet({
               ))}
             </select>
           </label>
-          <label className="field">
-            <span>Rayon</span>
-            <select
-              id="stock-category"
-              value={draft.category}
-              onChange={(event) => set({ category: event.target.value as StockCategory })}
-            >
-              {STOCK_CATEGORIES.map((current) => (
-                <option key={current} value={current}>
-                  {CATEGORY_LABELS[current]}
-                </option>
-              ))}
-            </select>
-          </label>
+          {shelves.length > 1 && (
+            <label className="field">
+              <span>Rayon du magasin</span>
+              <select
+                id="stock-category"
+                value={draft.category}
+                onChange={(event) => set({ category: event.target.value as StockCategory })}
+              >
+                {shelves.map((current) => (
+                  <option key={current} value={current}>
+                    {CATEGORY_LABELS[current]}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
         </div>
+        <p className="hint">
+          {counted
+            ? "Cuisine : la quantité baisse quand une recette l'utilise et remonte avec les courses."
+            : "Pas de quantité : coche « bientôt plus » quand il faut en racheter."}
+          {shelves.length > 1 && " Le rayon range la liste de courses."}
+        </p>
         <label className="field">
           <span>Où l'acheter</span>
           <select
@@ -273,30 +274,14 @@ function StockItemSheet({
           </select>
         </label>
 
-        <fieldset className="field">
-          <legend>Comment le suivre ?</legend>
-          <div className="chips">
-            <Chip active={draft.tracking === "flag"} onClick={() => set({ tracking: "flag" })}>
-              Juste « bientôt plus »
-            </Chip>
-            <Chip active={draft.tracking === "quantity"} onClick={() => set({ tracking: "quantity" })}>
-              Avec la quantité
-            </Chip>
-          </div>
-          <p className="hint">
-            {draft.tracking === "flag"
-              ? "Comme le sel : tu coches « bientôt plus » quand il faut en racheter."
-              : "La quantité baisse quand une recette l'utilise et remonte avec les courses."}
-          </p>
-        </fieldset>
-
-        {draft.tracking === "quantity" && (
+        {counted && (
           <>
             <div className="field-row">
               <label className="field">
                 <span>Quantité à la maison</span>
                 <input
                   id="stock-quantity"
+                  required
                   inputMode="decimal"
                   value={draft.quantity}
                   onChange={(event) => set({ quantity: event.target.value })}
@@ -373,18 +358,29 @@ export function StockPage() {
     return result
   }, [stock.data])
 
+  const needle = searchKey(query)
+  const everywhere = needle !== "" || onlyToBuy
+
   const groups = useMemo(() => {
-    const needle = searchKey(query)
     const items = (stock.data ?? []).filter(
       (item) =>
-        item.kind === kind &&
+        (everywhere || item.kind === kind) &&
         (!onlyToBuy || item.needs_restock) &&
         (!needle || searchKey(item.name).includes(needle)),
     )
-    const byCategory = new Map<StockCategory, StockItem[]>()
-    for (const item of items) byCategory.set(item.category, [...(byCategory.get(item.category) ?? []), item])
-    return [...byCategory.entries()]
-  }, [stock.data, kind, onlyToBuy, query])
+    const byTitle = new Map<string, StockItem[]>()
+    for (const item of items) {
+      const title = everywhere ? KIND_LABELS[item.kind] : CATEGORY_LABELS[item.category]
+      byTitle.set(title, [...(byTitle.get(title) ?? []), item])
+    }
+    return [...byTitle.entries()]
+  }, [stock.data, kind, onlyToBuy, needle, everywhere])
+
+  const showKind = (next: StockKind) => {
+    setKind(next)
+    setQuery("")
+    setOnlyToBuy(false)
+  }
 
   return (
     <div className="page">
@@ -395,29 +391,12 @@ export function StockPage() {
         </button>
       </header>
 
-      <div className="segmented scroll-x" role="tablist">
-        {STOCK_KINDS.map((current) => (
-          <button
-            key={current}
-            type="button"
-            role="tab"
-            aria-selected={kind === current}
-            className={kind === current ? "is-active" : ""}
-            onClick={() => setKind(current)}
-          >
-            {KIND_LABELS[current]}
-            {(counts.get(current) ?? 0) > 0 && <span className="count">{counts.get(current)}</span>}
-          </button>
-        ))}
-      </div>
-      <p className="hint">{KIND_HINTS[kind]} Glisse un article vers la gauche pour le supprimer.</p>
-
       <div className="toolbar">
         <input
           id="stock-search"
           className="search"
           type="search"
-          placeholder="Filtrer"
+          placeholder="Chercher dans tout le stock"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
         />
@@ -426,12 +405,35 @@ export function StockPage() {
         </Chip>
       </div>
 
+      <div className="segmented scroll-x" role="tablist">
+        {STOCK_KINDS.map((current) => (
+          <button
+            key={current}
+            type="button"
+            role="tab"
+            aria-selected={!everywhere && kind === current}
+            className={!everywhere && kind === current ? "is-active" : ""}
+            onClick={() => showKind(current)}
+          >
+            {KIND_LABELS[current]}
+            {(counts.get(current) ?? 0) > 0 && <span className="count">{counts.get(current)}</span>}
+          </button>
+        ))}
+      </div>
+      <p className="hint">
+        {everywhere
+          ? "Résultats dans toutes les familles. Touche une famille pour revenir à son rayonnage."
+          : `${KIND_HINTS[kind]} Glisse un article vers la gauche pour le supprimer.`}
+      </p>
+
       <ErrorNote error={blockingError(stock)} />
       {stock.isPending && <Loading />}
-      {stock.data && groups.length === 0 && <Empty>Rien ici pour le moment.</Empty>}
-      {groups.map(([category, items]) => (
-        <section className="block" key={category}>
-          <h2 className="eyebrow">{CATEGORY_LABELS[category]}</h2>
+      {stock.data && groups.length === 0 && (
+        <Empty>{everywhere ? "Aucun article ne correspond." : "Rien ici pour le moment."}</Empty>
+      )}
+      {groups.map(([title, items]) => (
+        <section className="block" key={title}>
+          <h2 className="eyebrow">{title}</h2>
           <ul className="stock-list">
             {items.map((item) => (
               <StockRow

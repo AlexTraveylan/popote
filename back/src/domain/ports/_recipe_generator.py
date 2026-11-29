@@ -15,6 +15,7 @@ class GenerationContext(BaseModel):
     household_notes: list[str] = Field(default_factory=list)
     member_tastes: list[str] = Field(default_factory=list)
     stock_only: bool = False
+    explore: bool = False
     existing_titles: list[str] = Field(default_factory=list)
 
 

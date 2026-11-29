@@ -19,7 +19,7 @@ Routes dans `src/adapters/driving/http/routes.py`. OpenAPI interactif : `http://
 | PUT | `/api/recipes/{id}/members` | Remplacer `cooks` et `fans` |
 | PUT | `/api/recipes/{id}/preferences` | `{member, can_cook?, likes?, dislikes?}` → `{recipe, deleted}` (supprimée si tous les membres n'aiment pas) |
 | GET | `/api/recipes/{id}/availability?on=` | Ingrédient par ingrédient vs stock |
-| POST | `/api/recipes/drafts` | Brouillon ChatGPT `{request?, member, quick, use_stock, stock_only, season?}` (request vide = idée avec le stock) |
+| POST | `/api/recipes/drafts` | Brouillon ChatGPT `{request?, member, quick, use_stock, stock_only, season?}` (request vide = idée avec le stock ; `use_stock=false` = mode exploration, voir recipe-generation.md) |
 | POST | `/api/recipes/{id}/drafts` | Retouche ChatGPT `{instruction, member}` |
 | POST | `/api/recipes/{id}/cook` | « J'ai cuisiné » `{member, servings?, cooked_on?}` → `CookLog` |
 | GET | `/api/suggestions?on=&member=&quick=&liked=&tag=&season=&limit=` | Recettes du jour classées ; `availability.cookable` = tous les ingrédients requis sont là |

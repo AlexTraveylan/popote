@@ -243,7 +243,9 @@ def build_mcp_server(container_provider: Callable[[], Container]) -> MCPServer:
         description=(
             "Met à jour un article du stock par son nom, ou le crée s'il n'existe pas. "
             "kind, category et channel vides : inchangés pour un article existant, valeurs par défaut "
-            "(ingredient, autre, circuit déduit de kind) pour un nouvel article."
+            "(autre, circuit déduit de kind) pour un nouvel article. La famille décide du suivi : seul "
+            "kind=ingredient (Cuisine) garde quantité, unité et date ; un ingrédient sans quantité est rangé "
+            "en basique, et les autres familles ne suivent que running_low."
         )
     )
     async def update_stock_item(

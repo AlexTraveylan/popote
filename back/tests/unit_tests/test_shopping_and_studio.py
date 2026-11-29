@@ -169,6 +169,23 @@ class TestRecipeStudio:
         assert context.member == "Sam"
         assert context.quick
 
+    async def test_exploration_draft_ignores_stock(self) -> None:
+        # Given
+        generator = FakeRecipeGenerator()
+        container = build_container(generator)
+        await container.stock_service.add(
+            NewStockItem(name="courgettes", quantity=2, unit="piece", expires_on=TODAY + timedelta(days=1)),
+        )
+
+        # When
+        await container.recipe_studio.draft_new("une idée thaïe", "sam", False, False, TODAY)
+
+        # Then
+        context = generator.contexts[0]
+        assert context.explore
+        assert context.available_ingredients == []
+        assert context.expiring_ingredients == []
+
     async def test_rework_returns_draft_without_saving(self) -> None:
         # Given
         container = build_container()

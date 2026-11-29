@@ -61,11 +61,14 @@ class RecipeStudio:
             quick=quick,
             season=season or season_of(today),
             available_ingredients=[item.name for item in stock] if use_stock else [],
-            expiring_ingredients=[item.name for item in stock if item.expires_within(today, EXPIRING_SOON_DAYS)],
+            expiring_ingredients=[
+                item.name for item in stock if use_stock and item.expires_within(today, EXPIRING_SOON_DAYS)
+            ],
             household_notes=[note.text for note in await self._notes.list_all()],
             member_tastes=_member_tastes(self._household.members, recipes),
             existing_titles=[recipe.title for recipe in recipes],
             stock_only=stock_only and use_stock,
+            explore=not use_stock,
         )
 
     async def draft_new(

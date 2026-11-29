@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.4.0 — 2026-11-29
+
+- Stock : la famille décide du suivi (cuisine = quantité et date, le reste = « bientôt plus ») ; le choix « Comment
+  le suivre ? » disparaît. Le rayon ne propose que ceux de la famille (aucun pour les fruits).
+- Stock : la recherche et « À racheter » portent sur toutes les familles (résultats groupés par famille).
+- Recettes : « Avec ChatGPT » devient un mode exploration (recette nouvelle, sans regarder le stock). Aujourd'hui garde
+  « Rien ne tente ? Une autre idée avec ce qu'on a ».
+- Barre du bas : les 4 onglets occupent toute la largeur (il y avait 5 colonnes).
+- Les dernières données sont gardées sur l'appareil (7 jours) : l'app s'affiche tout de suite quand iOS la recharge,
+  puis se met à jour en arrière-plan.
+
 ## 0.3.3 — 2026-11-28
 
 - Réseau lent ou instable (accès à distance) : une erreur passagère ne remplace plus l'app par « Popote est

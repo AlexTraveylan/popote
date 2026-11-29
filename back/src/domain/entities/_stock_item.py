@@ -82,6 +82,15 @@ class StockItem(BaseModel):
     def needs_restock(self) -> bool:
         return self.running_low or self.is_out
 
+    def follow_kind_tracking(self) -> None:
+        if self.kind is not StockKind.INGREDIENT:
+            self.quantity = None
+            self.unit = None
+            self.expires_on = None
+        elif self.quantity is None:
+            self.kind = StockKind.STAPLE
+            self.expires_on = None
+
     def expires_within(self, today: date, days: int) -> bool:
         if self.expires_on is None or not self.is_available:
             return False

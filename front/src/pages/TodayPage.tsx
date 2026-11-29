@@ -59,7 +59,7 @@ export function TodayPage() {
       )}
 
       <button type="button" className="button magic" onClick={() => setInventing(true)}>
-        ✨ Une idée de ChatGPT avec ce qu'on a
+        ✨ Rien ne tente ? Une autre idée avec ce qu'on a
       </button>
 
       <div className="chips scroll-x">

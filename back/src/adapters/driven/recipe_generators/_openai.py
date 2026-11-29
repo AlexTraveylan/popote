@@ -50,6 +50,12 @@ def _describe_context(context: GenerationContext) -> str:
         lines.append(f"Ingrédients disponibles à utiliser en priorité : {', '.join(context.available_ingredients)}.")
     if context.expiring_ingredients:
         lines.append(f"À utiliser d'urgence (bientôt périmés) : {', '.join(context.expiring_ingredients)}.")
+    if context.explore:
+        lines.append(
+            "Mode exploration : on enrichit le catalogue du foyer. Ignore ce qu'il y a dans les placards, "
+            "propose une recette nouvelle qui change des recettes connues (autre cuisine, autre technique, "
+            "légume oublié…), tout en restant faisable un soir de semaine ou un week-end."
+        )
     if context.stock_only:
         lines.append(
             "Contrainte forte : n'utilise que les ingrédients disponibles listés, "

@@ -5,6 +5,9 @@ construit par `use_cases/recipe_studio.py:RecipeStudio` : membres, membre demand
 saison visée (`season` de la demande, sinon `season_of(today)`), goûts de chaque membre (`member_tastes`),
 contrainte `stock_only` (rien à acheter), demande vide remplacée par `DEFAULT_RECIPE_REQUEST`,
 ingrédients dispo (familles cuisine + basiques), ingrédients à finir vite, notes du foyer, titres existants.
+`use_stock=false` → `explore=true` : ni stock ni ingrédients à finir dans le contexte, consigne « exploration »
+(recette nouvelle pour enrichir le catalogue). C'est le mode de l'onglet Recettes ; l'onglet Aujourd'hui garde
+`use_stock=true` (idée avec ce qu'on a, `stock_only` possible).
 
 Adapter `src/adapters/driven/recipe_generators/_openai.py:OpenAIRecipeGenerator` :
 `AsyncOpenAI().responses.parse(model=OPENAI_MODEL, instructions=..., input=..., text_format=_GeneratedRecipe)`

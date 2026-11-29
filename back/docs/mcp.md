@@ -37,7 +37,7 @@ Claude Desktop (connecteur local via `mcp-remote`) dans `claude_desktop_config.j
 | `update_recipe(recipe_id, recipe)` | Remplacer le contenu |
 | `record_shopping_trip(store, items, shopped_on?, channel?, total?, notes?)` | Historique + réassort automatique du stock |
 | `get_purchase_history(query?, limit?)` | Produits achetés (ex. « pain de mie ») |
-| `update_stock_item(name, quantity?, unit?, running_low?, expires_on?, kind?, category?, channel?)` | Mettre à jour ou créer un article ; `kind`/`category`/`channel` vides = inchangés (ou défauts `ingredient`, `autre`, circuit déduit de `kind` à la création) |
+| `update_stock_item(name, quantity?, unit?, running_low?, expires_on?, kind?, category?, channel?)` | Mettre à jour ou créer un article ; `kind`/`category`/`channel` vides = inchangés (ou défauts `autre`, circuit déduit de `kind` à la création) ; seul `ingredient` garde une quantité, sans quantité un article est rangé en `basique` (`StockItem.follow_kind_tracking`) |
 | `add_household_note(text, author?)` | Mémoriser une préférence |
 | `get_cooking_history(days?)` | Repas réellement cuisinés |
 | `plan_meal(...)`, `list_planned_meals(days?)` | Planning (le front ne l'affiche plus) |

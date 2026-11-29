@@ -9,8 +9,9 @@ export const KIND_LABELS: Record<StockKind, string> = {
 }
 
 export const KIND_HINTS: Record<StockKind, string> = {
-  ingredient: "Ce qui sert aux recettes, avec les quantités et les dates.",
-  basique: "Sel, huile, épices… Coche « bientôt plus » pour qu'il soit racheté.",
+  ingredient: "Ce qui se compte : quantités et dates, décomptées quand on cuisine.",
+  basique:
+    "Ce qu'on ne compte pas : sel, huile, épices, herbes surgelées… Coche « bientôt plus » pour le racheter.",
   petit_dej_gouter: "Céréales, biscuits, compotes, yaourts à boire, jus.",
   fruit: "Fruits frais, achetés au marché, jamais au drive.",
   maison: "Papier toilette, dentifrice, pastilles, croquettes…",
@@ -92,11 +93,38 @@ export const DEFAULT_CATEGORY: Record<StockKind, StockCategory> = {
   maison: "entretien",
 }
 
+export const KIND_CATEGORIES: Record<StockKind, readonly StockCategory[]> = {
+  ingredient: [
+    "fruits_legumes",
+    "viande_poisson",
+    "charcuterie",
+    "cremerie",
+    "epicerie_salee",
+    "epicerie_sucree",
+    "surgeles",
+    "pain",
+    "boissons",
+    "autre",
+  ],
+  basique: ["epicerie_salee", "epicerie_sucree", "surgeles", "cremerie", "autre"],
+  petit_dej_gouter: ["epicerie_sucree", "cremerie", "pain", "boissons", "autre"],
+  fruit: ["fruits_legumes"],
+  maison: ["entretien", "hygiene", "animaux", "autre"],
+}
+
+export const categoryOptions = (kind: StockKind, current: StockCategory): StockCategory[] =>
+  KIND_CATEGORIES[kind].includes(current) ? [...KIND_CATEGORIES[kind]] : [...KIND_CATEGORIES[kind], current]
+
 export const categoryAfterKindChange = (
   current: StockCategory,
   previousKind: StockKind,
   nextKind: StockKind,
-): StockCategory => (current === DEFAULT_CATEGORY[previousKind] ? DEFAULT_CATEGORY[nextKind] : current)
+): StockCategory =>
+  current !== DEFAULT_CATEGORY[previousKind] && KIND_CATEGORIES[nextKind].includes(current)
+    ? current
+    : DEFAULT_CATEGORY[nextKind]
+
+export const tracksQuantity = (kind: StockKind): boolean => kind === "ingredient"
 
 export const formatQuantity = (quantity: number | null, unit: string | null): string => {
   if (quantity === null) return ""

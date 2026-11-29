@@ -18,7 +18,6 @@ export function NewRecipeSheet({ magic = false, onClose }: { magic?: boolean; on
   const [tab, setTab] = useState<Tab>(magic || generationEnabled ? "chatgpt" : "manual")
   const [request, setRequest] = useState("")
   const [quick, setQuick] = useState(false)
-  const [useStock, setUseStock] = useState(true)
   const [stockOnly, setStockOnly] = useState(magic)
   const [season, setSeason] = useState<Season>(seasonOf(day))
   const [draft, setDraft] = useState<RecipeContent | null>(null)
@@ -28,8 +27,8 @@ export function NewRecipeSheet({ magic = false, onClose }: { magic?: boolean; on
       request: request.trim(),
       member,
       quick,
-      useStock: useStock || stockOnly,
-      stockOnly,
+      useStock: magic,
+      stockOnly: magic && stockOnly,
       season,
     }),
   )
@@ -51,7 +50,7 @@ export function NewRecipeSheet({ magic = false, onClose }: { magic?: boolean; on
     : { ...emptyRecipe(), ...owners }
 
   return (
-    <Sheet title={magic ? "✨ Une idée avec ce qu'on a" : "Nouvelle recette"} onClose={onClose}>
+    <Sheet title={magic ? "✨ Une autre idée avec ce qu'on a" : "Nouvelle recette"} onClose={onClose}>
       {!magic && (
         <div className="segmented" role="tablist">
           <button
@@ -81,18 +80,21 @@ export function NewRecipeSheet({ magic = false, onClose }: { magic?: boolean; on
 
       {tab === "chatgpt" && draft === null && (
         <div className="form">
-          {magic && (
-            <p className="hint">
-              ChatGPT regarde le stock et les goûts de chacun, puis propose une recette. Tu peux préciser une
-              envie.
-            </p>
-          )}
+          <p className="hint">
+            {magic
+              ? "Aucune recette ne te tente ? ChatGPT regarde le stock et les goûts de chacun, puis propose un plat à faire avec ce qu'il y a."
+              : "Pour enrichir le catalogue : ChatGPT invente une recette nouvelle, sans regarder ce qu'il y a dans les placards. Laisse vide pour te laisser surprendre."}
+          </p>
           <label className="field">
-            <span>{magic ? "Une envie ? (facultatif)" : "Ce que tu as envie de manger"}</span>
+            <span>{magic ? "Une envie ? (facultatif)" : "Une piste ? (facultatif)"}</span>
             <textarea
               id="draft-request"
               rows={3}
-              placeholder="Ex. un plat avec du panais, un dessert sans four, une idée péruvienne pour 6…"
+              placeholder={
+                magic
+                  ? "Ex. plutôt léger, un truc que les enfants aiment…"
+                  : "Ex. une cuisine qu'on ne fait jamais, un plat avec du panais, un dessert sans four…"
+              }
               value={request}
               onChange={(event) => setRequest(event.target.value)}
             />
@@ -107,22 +109,14 @@ export function NewRecipeSheet({ magic = false, onClose }: { magic?: boolean; on
               ))}
             </div>
           </fieldset>
-          <label className="check">
-            <input
-              type="checkbox"
-              checked={stockOnly}
-              onChange={(event) => setStockOnly(event.target.checked)}
-            />
-            Seulement avec ce qu'il y a (rien à acheter)
-          </label>
-          {!stockOnly && (
+          {magic && (
             <label className="check">
               <input
                 type="checkbox"
-                checked={useStock}
-                onChange={(event) => setUseStock(event.target.checked)}
+                checked={stockOnly}
+                onChange={(event) => setStockOnly(event.target.checked)}
               />
-              Utiliser en priorité ce qu'il y a dans le frigo
+              Seulement avec ce qu'il y a (rien à acheter)
             </label>
           )}
           <label className="check">
@@ -136,7 +130,11 @@ export function NewRecipeSheet({ magic = false, onClose }: { magic?: boolean; on
             disabled={!generationEnabled || generate.isPending}
             onClick={() => generate.mutate(undefined, { onSuccess: setDraft })}
           >
-            {generate.isPending ? "ChatGPT cherche une idée…" : "✨ Trouver une recette"}
+            {generate.isPending
+              ? "ChatGPT cherche une idée…"
+              : magic
+                ? "✨ Trouver un plat avec ce qu'on a"
+                : "✨ Inventer une recette"}
           </button>
         </div>
       )}

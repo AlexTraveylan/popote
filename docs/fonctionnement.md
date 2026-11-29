@@ -18,9 +18,9 @@ l'historique des conversations qui l'ont construit. Détail technique : [../back
 
 | Onglet | Ce qu'on y fait |
 |---|---|
-| **On mange quoi ?** | Compteur « N recettes possibles avec ce qu'il y a à la maison » ; liste des recettes, filtre « J'ai tout » actif par défaut (seulement les recettes dont tous les ingrédients requis sont là) ; filtres ♥ J'aime, Rapide, tags, saisons ; bouton « J'ai cuisiné ça » ; bouton « ✨ Une idée de ChatGPT avec ce qu'on a » |
-| **Recettes** | Toutes les recettes, recherche, filtres (J'aime, J'aime pas, rapide, saisons, tags) ; création à la main ou avec ChatGPT ; modifier, retoucher avec ChatGPT, supprimer |
-| **Stock** | Familles en onglets, case « bientôt plus », quantités avec +/−, dates limites ; « + Nouvel article » ; glisser un article vers la gauche pour le supprimer (annulable) |
+| **On mange quoi ?** | Compteur « N recettes possibles avec ce qu'il y a à la maison » ; liste des recettes, filtre « J'ai tout » actif par défaut (seulement les recettes dont tous les ingrédients requis sont là) ; filtres ♥ J'aime, Rapide, tags, saisons ; bouton « J'ai cuisiné ça » ; bouton « ✨ Rien ne tente ? Une autre idée avec ce qu'on a » (ChatGPT part du stock) |
+| **Recettes** | Toutes les recettes, recherche, filtres (J'aime, J'aime pas, rapide, saisons, tags) ; création à la main ou avec ChatGPT en **mode exploration** (recette nouvelle pour enrichir le catalogue, sans regarder le stock) ; modifier, retoucher avec ChatGPT, supprimer |
+| **Stock** | Recherche et « À racheter » sur tout le stock, familles en onglets, case « bientôt plus », quantités avec +/− (cuisine), dates limites ; « + Nouvel article » ; glisser un article vers la gauche pour le supprimer (annulable) |
 | **Courses** | À racheter par circuit, mémoire du foyer (notes), historique des courses |
 
 ## Règles métier
@@ -31,8 +31,12 @@ l'historique des conversations qui l'ont construit. Détail technique : [../back
   **fruits**, **maison** (papier toilette, pastilles lave-vaisselle, croquettes…).
 - Circuits d'achat : **drive**, **marché**, **autre fournisseur**. Les fruits frais vont au marché par défaut : la
   qualité des fruits du drive n'est pas satisfaisante, Claude ne doit pas les commander au drive.
-- Un article se suit soit **juste avec « bientôt plus »** (comme le sel), soit **avec la quantité**. Ajouter un article
-  n'est pas un achat.
+- **La famille décide du suivi** : tout ce qui est en **cuisine** se suit avec la quantité (et la date), tout le reste
+  juste avec « bientôt plus ». Un article sans quantité n'a rien à faire en cuisine : il est rangé dans les basiques
+  (ex. herbes surgelées). Ajouter un article n'est pas un achat.
+- Le **rayon** (fruits et légumes, crèmerie, surgelés…) ne sert qu'à ranger la liste de courses ; le formulaire ne
+  propose que les rayons qui ont du sens pour la famille (aucun choix pour les fruits).
+- La recherche du stock porte sur **toutes les familles** ; le filtre « À racheter » aussi.
 - Suppression un par un seulement (glisser à gauche), jamais en masse : trop risqué.
 
 ### Cuisiner

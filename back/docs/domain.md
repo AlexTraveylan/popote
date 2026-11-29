@@ -6,9 +6,14 @@
 |---|---|
 | `kind` | `ingredient` (cuisine, quantité suivie), `basique` (sel, huile, épices), `petit_dej_gouter` (céréales, biscuits, compotes, yaourts à boire, jus), `fruit`, `maison` (PQ, dentifrice, pastilles, croquettes…) |
 | `channel` | Où l'acheter : `drive`, `marche` (défaut des fruits : jamais au drive), `autre` (ex. café, autre fournisseur) |
+| `category` | Rayon du magasin, ordonne la liste de courses. Le front ne propose que les rayons qui ont du sens pour la famille |
 | `quantity` / `unit` | `None` = non suivi (seul le drapeau compte). Unités normalisées (`units.py`) : g, kg, ml, cl, l, piece… |
 | `running_low` | Case « bientôt plus » : l'article part dans la liste à racheter |
 | `expires_on` | Date limite ; « à finir vite » si ≤ `EXPIRING_SOON_DAYS` jours |
+
+**La famille décide du suivi** (`StockItem.follow_kind_tracking`, appliqué par `StockService.add/update`) : seul
+`ingredient` (« Cuisine ») garde quantité, unité et date ; un `ingredient` sans quantité est rangé en `basique` ;
+les autres familles n'ont que la case « bientôt plus ».
 
 `needs_restock = running_low or quantity <= 0`. `restock()` (achat) remet `running_low` à faux, ajoute la quantité
 convertie et garde la date la plus proche si du stock restait.
