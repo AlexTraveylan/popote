@@ -100,7 +100,7 @@ async def list_recipes(
 @router.post("/recipes", status_code=status.HTTP_201_CREATED)
 async def create_recipe(container: ContainerDep, body: RecipeCreateRequest) -> Recipe:
     content = RecipeContent.model_validate(body.model_dump())
-    return await container.recipe_service.create(content, body.cooks, body.fans, body.source)
+    return await container.recipe_service.create(content, body.fans, body.source)
 
 
 @router.post("/recipes/drafts")
@@ -134,7 +134,7 @@ async def replace_recipe(container: ContainerDep, recipe_id: UUID, body: RecipeC
 
 @router.put("/recipes/{recipe_id}/members")
 async def set_recipe_members(container: ContainerDep, recipe_id: UUID, body: RecipeMembersRequest) -> Recipe:
-    return await container.recipe_service.set_members(recipe_id, body.cooks, body.fans)
+    return await container.recipe_service.set_fans(recipe_id, body.fans)
 
 
 @router.put("/recipes/{recipe_id}/preferences")
@@ -146,7 +146,6 @@ async def set_recipe_preference(
     return await container.recipe_service.set_preference(
         recipe_id,
         body.member,
-        body.can_cook,
         body.likes,
         body.dislikes,
     )

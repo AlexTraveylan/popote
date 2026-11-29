@@ -97,7 +97,6 @@ class TestShoppingService:
         container = build_container()
         recipe = await container.recipe_service.create(
             recipe_content("Lomo saltado", [("bœuf", 400, "g")]),
-            ["Alex"],
             ["Sam"],
             RecipeSource.SEED,
         )
@@ -113,7 +112,6 @@ class TestShoppingService:
         assert context.most_cooked_recently[0].times_cooked == 2
         assert context.upcoming_plan[0].missing == ["bœuf"]
         tastes = {taste.member: taste for taste in context.member_tastes}
-        assert tastes["Alex"].can_cook == ["Lomo saltado"]
         assert tastes["Sam"].likes == ["Lomo saltado"]
 
     async def test_purchase_history_filters_by_ingredient(self) -> None:
@@ -191,7 +189,6 @@ class TestRecipeStudio:
         container = build_container()
         recipe = await container.recipe_service.create(
             recipe_content("Quiche", [("œufs", 4, "piece")]),
-            [],
             [],
             RecipeSource.MANUAL,
         )

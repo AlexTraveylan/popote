@@ -89,7 +89,6 @@ class RecipeFrequency(BaseModel):
 
 class MemberTaste(BaseModel):
     member: str
-    can_cook: list[str]
     likes: list[str]
     dislikes: list[str]
 
@@ -225,7 +224,6 @@ def _member_tastes(members: list[str], recipes: list[Recipe]) -> list[MemberTast
     return [
         MemberTaste(
             member=member,
-            can_cook=sorted(recipe.title for recipe in recipes if member in recipe.cooks),
             likes=sorted(recipe.title for recipe in recipes if member in recipe.fans),
             dislikes=sorted(recipe.title for recipe in recipes if member in recipe.dislikes),
         )

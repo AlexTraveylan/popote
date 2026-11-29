@@ -76,7 +76,7 @@ def test_seasons_are_sorted_and_legacy_tag_is_dropped() -> None:
 async def _seasonal_container() -> Container:
     container = build_container()
     for title, seasons in (("Tarte tomate", [Season.SUMMER]), ("Pâtes", []), ("Raclette", [Season.WINTER])):
-        await container.recipe_service.create(recipe_content(title, [], seasons=seasons), [], [], RecipeSource.SEED)
+        await container.recipe_service.create(recipe_content(title, [], seasons=seasons), [], RecipeSource.SEED)
     return container
 
 

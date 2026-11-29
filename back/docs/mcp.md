@@ -33,7 +33,7 @@ Claude Desktop (connecteur local via `mcp-remote`) dans `claude_desktop_config.j
 | `mark_cooked(recipe_id, member, servings?, cooked_on?)` | « J'ai cuisiné ça » : décompte la famille cuisine du stock |
 | `set_recipe_preference(recipe_id, member, likes?, dislikes?)` | J'aime / j'aime pas ; `deleted=true` si tous les membres n'aiment pas |
 | `get_recipe(recipe_id)` | Recette complète |
-| `add_recipe(recipe, cooks?, fans?)` | Ajouter une recette discutée avec l'utilisateur (source `claude`) |
+| `add_recipe(recipe, fans?)` | Ajouter une recette discutée avec l'utilisateur (source `claude`) |
 | `update_recipe(recipe_id, recipe)` | Remplacer le contenu |
 | `record_shopping_trip(store, items, shopped_on?, channel?, total?, notes?)` | Historique + réassort automatique du stock |
 | `get_purchase_history(query?, limit?)` | Produits achetés (ex. « pain de mie ») |

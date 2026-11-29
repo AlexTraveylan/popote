@@ -90,7 +90,6 @@ export type RecipeContent = typeof RecipeContent.Type
 export const Recipe = Schema.Struct({
   ...RecipeContent.fields,
   id: Schema.String,
-  cooks: Schema.Array(Schema.String),
   fans: Schema.Array(Schema.String),
   dislikes: Schema.Array(Schema.String),
   source: RecipeSource,

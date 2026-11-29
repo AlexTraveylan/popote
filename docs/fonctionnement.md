@@ -52,7 +52,7 @@ l'historique des conversations qui l'ont construit. Détail technique : [../back
 - Sur une recette : **♥ J'aime** ou **👎 J'aime pas**, au nom de la personne connectée ; les deux s'excluent.
 - Une recette que je n'aime pas n'apparaît plus dans **mes** idées du jour (elle reste pour les autres).
 - **Quand tous les membres n'aiment pas une recette, elle est supprimée** (avec « Annuler » pour la remettre).
-- La notion « sait la faire » existe encore dans les données (`cooks`) mais n'est plus montrée.
+- Il n'y a pas de notion « sait la faire » : seuls j'aime et j'aime pas comptent (l'ancien champ `cooks` est ignoré).
 
 ### Suggestions du jour
 

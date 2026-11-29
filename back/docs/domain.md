@@ -62,6 +62,6 @@ Les desserts sont exclus sauf filtre `tag=dessert`. Constantes : `domain/constan
 | `expiring_soon`, `in_stock` | Garde-manger |
 | `upcoming_plan` | Repas prévus (`UPCOMING_PLAN_DAYS`) et ingrédients manquants |
 | `cooked_this_week`, `most_cooked_recently` | Ce que le foyer cuisine vraiment (semaine ISO en cours, 30 derniers jours) |
-| `member_tastes` | Par membre : recettes qu'il sait faire, recettes qu'il aime |
+| `member_tastes` | Par membre : recettes qu'il aime, recettes qu'il n'aime pas |
 | `preferred_products` | Produit le plus acheté par ingrédient (historique des courses) |
 | `notes`, `guidance` | Mémoire du foyer + règles pour l'agent |

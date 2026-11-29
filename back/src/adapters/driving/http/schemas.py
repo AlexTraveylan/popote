@@ -16,19 +16,16 @@ class HouseholdResponse(BaseModel):
 
 
 class RecipeCreateRequest(RecipeContent):
-    cooks: list[str] = Field(default_factory=list)
     fans: list[str] = Field(default_factory=list)
     source: RecipeSource = RecipeSource.MANUAL
 
 
 class RecipeMembersRequest(BaseModel):
-    cooks: list[str]
     fans: list[str]
 
 
 class RecipePreferenceRequest(BaseModel):
     member: str
-    can_cook: bool | None = None
     likes: bool | None = None
     dislikes: bool | None = None
 

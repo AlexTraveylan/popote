@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.0 — 2026-11-29
+
+- Formulaire de recette : la case « sait la faire » disparaît ; « Pour qui ? » devient « Qui l'aime ? » (une puce ♥
+  par membre).
+
 ## 0.4.0 — 2026-11-29
 
 - Stock : la famille décide du suivi (cuisine = quantité et date, le reste = « bientôt plus ») ; le choix « Comment

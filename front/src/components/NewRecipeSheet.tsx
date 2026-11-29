@@ -44,7 +44,7 @@ export function NewRecipeSheet({ magic = false, onClose }: { magic?: boolean; on
       },
     })
 
-  const owners = magic ? { cooks: [], fans: [] } : { cooks: [member], fans: [member] }
+  const owners = { fans: magic ? [] : [member] }
   const formInitial: RecipeFormValue = draft
     ? { ...draft, tags: [...draft.tags], seasons: [...draft.seasons], ...owners }
     : { ...emptyRecipe(), ...owners }

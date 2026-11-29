@@ -770,22 +770,6 @@ textarea {
   }
 }
 
-.member-grid {
-  display: grid;
-  gap: 8px;
-}
-
-.member-line {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 16px;
-}
-
-.member-line strong {
-  min-width: 70px;
-}
-
 .segmented {
   display: flex;
   gap: 4px;

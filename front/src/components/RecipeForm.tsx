@@ -56,7 +56,6 @@ export function RecipeForm({
   const [steps, setSteps] = useState(initial.steps.join("\n"))
   const [tags, setTags] = useState<RecipeTag[]>([...initial.tags])
   const [seasons, setSeasons] = useState<Season[]>([...initial.seasons])
-  const [cooks, setCooks] = useState<string[]>([...initial.cooks])
   const [fans, setFans] = useState<string[]>([...initial.fans])
 
   const updateRow = (index: number, change: Partial<IngredientRow>) =>
@@ -76,7 +75,6 @@ export function RecipeForm({
         .filter(Boolean),
       tags,
       seasons: SEASONS.filter((season) => seasons.includes(season)),
-      cooks,
       fans,
     })
   }
@@ -210,28 +208,16 @@ export function RecipeForm({
 
       {showMembers && (
         <fieldset className="field">
-          <legend>Pour qui ?</legend>
-          <div className="member-grid">
+          <legend>Qui l'aime ?</legend>
+          <div className="chips">
             {members.map((member) => (
-              <div key={member} className="member-line">
-                <strong>{member}</strong>
-                <label className="check">
-                  <input
-                    type="checkbox"
-                    checked={cooks.includes(member)}
-                    onChange={() => setCooks((current) => toggle(current, member))}
-                  />
-                  sait la faire
-                </label>
-                <label className="check">
-                  <input
-                    type="checkbox"
-                    checked={fans.includes(member)}
-                    onChange={() => setFans((current) => toggle(current, member))}
-                  />
-                  aime
-                </label>
-              </div>
+              <Chip
+                key={member}
+                active={fans.includes(member)}
+                onClick={() => setFans((current) => toggle(current, member))}
+              >
+                ♥ {member}
+              </Chip>
             ))}
           </div>
         </fieldset>

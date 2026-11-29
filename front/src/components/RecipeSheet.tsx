@@ -29,7 +29,6 @@ const useRestoreRecipe = () => {
         steps: recipe.steps,
         tags: recipe.tags,
         seasons: recipe.seasons,
-        cooks: [...recipe.cooks],
         fans: [...recipe.fans],
         source: recipe.source,
       }),
@@ -102,7 +101,6 @@ export function RecipeSheet({
             ...base,
             tags: [...base.tags],
             seasons: [...base.seasons],
-            cooks: [...recipe.cooks],
             fans: [...recipe.fans],
           }}
           members={members}

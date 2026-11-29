@@ -14,10 +14,10 @@ Routes dans `src/adapters/driving/http/routes.py`. OpenAPI interactif : `http://
 | PUT | `/api/stock/{id}/running-low` | Case « bientôt plus » |
 | DELETE | `/api/stock/{id}` | Retirer |
 | GET | `/api/recipes?member=&tag=&quick=&season=` | Recettes |
-| POST | `/api/recipes` | Créer (contenu + `cooks`, `fans`, `source`) |
+| POST | `/api/recipes` | Créer (contenu + `fans`, `source`) |
 | GET/PUT/DELETE | `/api/recipes/{id}` | Lire, remplacer le contenu, supprimer |
-| PUT | `/api/recipes/{id}/members` | Remplacer `cooks` et `fans` |
-| PUT | `/api/recipes/{id}/preferences` | `{member, can_cook?, likes?, dislikes?}` → `{recipe, deleted}` (supprimée si tous les membres n'aiment pas) |
+| PUT | `/api/recipes/{id}/members` | Remplacer `fans` |
+| PUT | `/api/recipes/{id}/preferences` | `{member, likes?, dislikes?}` → `{recipe, deleted}` (supprimée si tous les membres n'aiment pas) |
 | GET | `/api/recipes/{id}/availability?on=` | Ingrédient par ingrédient vs stock |
 | POST | `/api/recipes/drafts` | Brouillon ChatGPT `{request?, member, quick, use_stock, stock_only, season?}` (request vide = idée avec le stock ; `use_stock=false` = mode exploration, voir recipe-generation.md) |
 | POST | `/api/recipes/{id}/drafts` | Retouche ChatGPT `{instruction, member}` |

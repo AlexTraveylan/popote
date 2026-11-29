@@ -114,7 +114,7 @@ export type StockPatch = Partial<Omit<NewStockItem, "quantity" | "expires_on">> 
   running_low?: boolean
 }
 
-export type RecipeInput = RecipeContent & { cooks: string[]; fans: string[]; source?: RecipeSource }
+export type RecipeInput = RecipeContent & { fans: string[]; source?: RecipeSource }
 
 export type PreferenceChange = { likes?: boolean; dislikes?: boolean }
 

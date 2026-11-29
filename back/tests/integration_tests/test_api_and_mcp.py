@@ -41,7 +41,7 @@ class TestHttpApi:
                 "prep_minutes": 15,
                 "ingredients": [{"name": "pâtes", "quantity": 400, "unit": "g"}],
                 "steps": ["Cuire."],
-                "cooks": ["Alex"],
+                "fans": ["Alex"],
             },
         ).json()
 
@@ -150,12 +150,10 @@ class TestMcpServer:
         cookable = await container.recipe_service.create(
             recipe_content("Pâtes au beurre", [("pâtes", 400, "g")]),
             [],
-            [],
             RecipeSource.SEED,
         )
         await container.recipe_service.create(
             recipe_content("Risotto", [("riz arborio", 300, "g")]),
-            [],
             [],
             RecipeSource.SEED,
         )

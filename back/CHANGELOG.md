@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.0 — 2026-11-29
+
+- Suppression de la notion « sait faire » (`Recipe.cooks`) : retirée du modèle, de l'API (`cooks`, `can_cook`), du MCP
+  (`add_recipe`, `RecipeOverview`) et du contexte de courses (`MemberTaste.can_cook`). Les anciennes valeurs en base
+  ou dans le seed privé sont ignorées à la lecture. `RecipeService.set_members` devient `set_fans`.
+
 ## 0.5.0 — 2026-11-29
 
 - Stock : la famille décide du suivi (`StockItem.follow_kind_tracking`) : seul `ingredient` garde quantité, unité et

@@ -28,7 +28,7 @@ class RecipeService:
         recipes = await self._repository.list_all()
         if member is not None:
             known = self._household.ensure_member(member)
-            recipes = [recipe for recipe in recipes if recipe.concerns(known)]
+            recipes = [recipe for recipe in recipes if known in recipe.fans]
         if tag is not None:
             recipes = [recipe for recipe in recipes if tag in recipe.tags]
         if quick_only:
@@ -46,13 +46,11 @@ class RecipeService:
     async def create(
         self,
         content: RecipeContent,
-        cooks: list[str],
         fans: list[str],
         source: RecipeSource,
     ) -> Recipe:
         recipe = Recipe(
             **content.model_dump(),
-            cooks=self._household.ensure_members(cooks),
             fans=self._household.ensure_members(fans),
             source=source,
         )
@@ -65,14 +63,8 @@ class RecipeService:
         await self._repository.save(recipe)
         return recipe
 
-    async def set_members(
-        self,
-        recipe_id: UUID,
-        cooks: list[str],
-        fans: list[str],
-    ) -> Recipe:
+    async def set_fans(self, recipe_id: UUID, fans: list[str]) -> Recipe:
         recipe = await self.get(recipe_id)
-        recipe.cooks = self._household.ensure_members(cooks)
         recipe.fans = self._household.ensure_members(fans)
         await self._repository.save(recipe)
         return recipe
@@ -81,12 +73,11 @@ class RecipeService:
         self,
         recipe_id: UUID,
         member: str,
-        can_cook: bool | None,
         likes: bool | None,
         dislikes: bool | None = None,
     ) -> PreferenceOutcome:
         recipe = await self.get(recipe_id)
-        recipe.set_preference(self._household.ensure_member(member), can_cook, likes, dislikes)
+        recipe.set_preference(self._household.ensure_member(member), likes, dislikes)
         if recipe.is_disliked_by_all(self._household.members):
             await self._repository.delete(recipe.id)
             return PreferenceOutcome(recipe=recipe, deleted=True)

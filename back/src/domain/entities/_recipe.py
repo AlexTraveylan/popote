@@ -78,7 +78,6 @@ class RecipeContent(BaseModel):
 
 class Recipe(RecipeContent):
     id: UUID = Field(default_factory=uuid4)
-    cooks: list[str] = Field(default_factory=list)
     fans: list[str] = Field(default_factory=list)
     dislikes: list[str] = Field(default_factory=list)
     source: RecipeSource = RecipeSource.MANUAL
@@ -89,9 +88,6 @@ class Recipe(RecipeContent):
     @property
     def is_quick(self) -> bool:
         return self.prep_minutes <= QUICK_RECIPE_MAX_MINUTES or RecipeTag.QUICK in self.tags
-
-    def concerns(self, member: str) -> bool:
-        return member in self.cooks or member in self.fans
 
     def replace_content(self, content: RecipeContent) -> None:
         self.title = content.title
@@ -107,12 +103,9 @@ class Recipe(RecipeContent):
     def set_preference(
         self,
         member: str,
-        can_cook: bool | None,
         likes: bool | None,
         dislikes: bool | None = None,
     ) -> None:
-        if can_cook is not None:
-            self.cooks = _toggle(self.cooks, member, enabled=can_cook)
         if likes is not None:
             self.fans = _toggle(self.fans, member, enabled=likes)
             if likes:

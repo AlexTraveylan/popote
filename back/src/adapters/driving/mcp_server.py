@@ -52,7 +52,6 @@ class RecipeOverview(BaseModel):
     is_quick: bool
     tags: list[RecipeTag]
     seasons: list[Season]
-    cooks: list[str]
     fans: list[str]
     dislikes: list[str]
     ingredients: list[str]
@@ -81,7 +80,6 @@ def _overview(recipe: Recipe) -> RecipeOverview:
         is_quick=recipe.is_quick,
         tags=recipe.tags,
         seasons=recipe.seasons,
-        cooks=recipe.cooks,
         fans=recipe.fans,
         dislikes=recipe.dislikes,
         ingredients=[ingredient.name for ingredient in recipe.ingredients],
@@ -188,7 +186,7 @@ def build_mcp_server(container_provider: Callable[[], Container]) -> MCPServer:
         likes: bool | None = None,
         dislikes: bool | None = None,
     ) -> PreferenceOutcome:
-        return await container_provider().recipe_service.set_preference(recipe_id, member, None, likes, dislikes)
+        return await container_provider().recipe_service.set_preference(recipe_id, member, likes, dislikes)
 
     @server.tool(description="Recette complète : ingrédients avec quantités, étapes, tags, membres.")
     async def get_recipe(recipe_id: UUID) -> Recipe:
@@ -197,15 +195,11 @@ def build_mcp_server(container_provider: Callable[[], Container]) -> MCPServer:
     @server.tool(
         description=(
             "Ajoute une recette discutée avec l'utilisateur (noms d'ingrédients génériques, seasons vide = toute "
-            "l'année). fans = membres qui l'aiment ; cooks peut rester vide."
+            "l'année). fans = membres qui l'aiment (peut rester vide)."
         )
     )
-    async def add_recipe(
-        recipe: RecipeContent,
-        cooks: list[str] | None = None,
-        fans: list[str] | None = None,
-    ) -> Recipe:
-        return await container_provider().recipe_service.create(recipe, cooks or [], fans or [], RecipeSource.CLAUDE)
+    async def add_recipe(recipe: RecipeContent, fans: list[str] | None = None) -> Recipe:
+        return await container_provider().recipe_service.create(recipe, fans or [], RecipeSource.CLAUDE)
 
     @server.tool(description="Remplace le contenu d'une recette existante (titre, ingrédients, étapes, tags).")
     async def update_recipe(recipe_id: UUID, recipe: RecipeContent) -> Recipe:

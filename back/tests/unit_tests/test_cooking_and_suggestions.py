@@ -32,7 +32,6 @@ class TestCookingService:
         await _stock(container, "sel", None, None, kind=StockKind.STAPLE)
         recipe = await container.recipe_service.create(
             recipe_content("Pâtes lardons", [("pâtes", 400, "g"), ("lardons", 150, "g"), ("sel", None, None)]),
-            ["Sam"],
             [],
             RecipeSource.MANUAL,
         )
@@ -58,7 +57,6 @@ class TestCookingService:
         recipe = await container.recipe_service.create(
             recipe_content("Omelette", [("œufs", 6, "piece")]),
             [],
-            [],
             RecipeSource.MANUAL,
         )
 
@@ -74,7 +72,6 @@ class TestCookingService:
         container = build_container()
         recipe = await container.recipe_service.create(
             recipe_content("Omelette", [("œufs", 6, "piece")]),
-            [],
             [],
             RecipeSource.MANUAL,
         )
@@ -92,19 +89,16 @@ class TestSuggestions:
         await _stock(container, "pommes de terre", 2, "kg")
         fish = await container.recipe_service.create(
             recipe_content("Colin vapeur", [("colin", 600, "g"), ("pommes de terre", 800, "g")]),
-            [],
             ["Sam"],
             RecipeSource.SEED,
         )
         beef = await container.recipe_service.create(
             recipe_content("Bœuf soja", [("bœuf", 400, "g"), ("pommes de terre", 500, "g")]),
-            ["Sam"],
             [],
             RecipeSource.SEED,
         )
         omelette = await container.recipe_service.create(
             recipe_content("Purée", [("pommes de terre", 1, "kg")]),
-            [],
             [],
             RecipeSource.SEED,
         )
@@ -124,25 +118,21 @@ class TestSuggestions:
         container = build_container()
         await container.recipe_service.create(
             recipe_content("Mijoté", [("bœuf", 800, "g")], prep_minutes=150),
-            [],
             ["Sam"],
             RecipeSource.SEED,
         )
         await container.recipe_service.create(
             recipe_content("Gâteau", [("farine", 250, "g")], prep_minutes=20, tags=[RecipeTag.DESSERT]),
-            [],
             ["Sam"],
             RecipeSource.SEED,
         )
         quick = await container.recipe_service.create(
             recipe_content("Express", [("pâtes", 400, "g")], prep_minutes=20),
-            [],
             ["Sam"],
             RecipeSource.SEED,
         )
         await container.recipe_service.create(
             recipe_content("Express de Alex", [("riz", 300, "g")], prep_minutes=15),
-            [],
             ["Alex"],
             RecipeSource.SEED,
         )

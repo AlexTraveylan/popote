@@ -17,11 +17,11 @@ class TestPreferences:
     async def test_like_and_dislike_are_exclusive(self) -> None:
         # Given
         container = build_container()
-        recipe = await container.recipe_service.create(recipe_content(fake.word(), []), [], [], RecipeSource.SEED)
+        recipe = await container.recipe_service.create(recipe_content(fake.word(), []), [], RecipeSource.SEED)
 
         # When
-        await container.recipe_service.set_preference(recipe.id, "Alex", None, True)
-        outcome = await container.recipe_service.set_preference(recipe.id, "alex", None, None, True)
+        await container.recipe_service.set_preference(recipe.id, "Alex", True)
+        outcome = await container.recipe_service.set_preference(recipe.id, "alex", None, True)
 
         # Then
         assert outcome.recipe.fans == []
@@ -31,12 +31,10 @@ class TestPreferences:
     async def test_recipe_is_deleted_when_every_member_dislikes_it(self) -> None:
         # Given
         container = build_container()
-        recipe = await container.recipe_service.create(recipe_content(fake.word(), []), [], [], RecipeSource.SEED)
+        recipe = await container.recipe_service.create(recipe_content(fake.word(), []), [], RecipeSource.SEED)
 
         # When
-        outcomes = [
-            await container.recipe_service.set_preference(recipe.id, member, None, None, True) for member in MEMBERS
-        ]
+        outcomes = [await container.recipe_service.set_preference(recipe.id, member, None, True) for member in MEMBERS]
 
         # Then
         assert [outcome.deleted for outcome in outcomes] == [False, True]
@@ -45,9 +43,9 @@ class TestPreferences:
     async def test_suggestions_hide_recipes_the_member_dislikes(self) -> None:
         # Given
         container = build_container()
-        disliked = await container.recipe_service.create(recipe_content("Endives", []), [], [], RecipeSource.SEED)
-        await container.recipe_service.create(recipe_content("Pâtes", []), [], [], RecipeSource.SEED)
-        await container.recipe_service.set_preference(disliked.id, "Sam", None, None, True)
+        disliked = await container.recipe_service.create(recipe_content("Endives", []), [], RecipeSource.SEED)
+        await container.recipe_service.create(recipe_content("Pâtes", []), [], RecipeSource.SEED)
+        await container.recipe_service.set_preference(disliked.id, "Sam", None, True)
 
         # When
         for_sam = await container.suggestion_service.suggest(SuggestionCriteria(today=TODAY, member="Sam"))
@@ -71,7 +69,6 @@ class TestCookable:
         await container.recipe_service.create(
             recipe_content("Pâtes lardons", [("pâtes", 400, "g"), ("lardons", 150, "g")]),
             [],
-            [],
             RecipeSource.SEED,
         )
 
@@ -93,7 +90,6 @@ class TestCookingSkipsConsumables:
         recipe = await container.recipe_service.create(
             recipe_content("Crêpes", [("farine", 250, "g"), ("sucre", 50, "g")]),
             [],
-            [],
             RecipeSource.SEED,
         )
 
@@ -112,8 +108,8 @@ class TestStockOnlyGeneration:
         generator = FakeRecipeGenerator()
         container = build_container(generator)
         await container.stock_service.add(NewStockItem(name="courgettes", quantity=3, unit="piece"))
-        liked = await container.recipe_service.create(recipe_content("Lomo", []), [], [], RecipeSource.SEED)
-        await container.recipe_service.set_preference(liked.id, "Alex", None, True)
+        liked = await container.recipe_service.create(recipe_content("Lomo", []), [], RecipeSource.SEED)
+        await container.recipe_service.set_preference(liked.id, "Alex", True)
 
         # When
         await container.recipe_studio.draft_new("  ", None, False, True, TODAY, None, True)

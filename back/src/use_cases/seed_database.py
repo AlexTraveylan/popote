@@ -7,7 +7,6 @@ from src.use_cases.stock_service import NewStockItem, StockService
 
 
 class RecipeMembers(BaseModel):
-    cooks: list[str] = Field(default_factory=list)
     fans: list[str] = Field(default_factory=list)
 
 
@@ -66,7 +65,6 @@ class SeedDatabase:
             members = data.recipe_members.get(content.title, RecipeMembers())
             recipe = Recipe(
                 **content.model_dump(),
-                cooks=self._known(members.cooks),
                 fans=self._known(members.fans),
                 source=RecipeSource.SEED,
             )

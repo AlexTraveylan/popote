@@ -1,6 +1,6 @@
 import type { RecipeContent } from "../api/schemas"
 
-export type RecipeFormValue = RecipeContent & { cooks: string[]; fans: string[] }
+export type RecipeFormValue = RecipeContent & { fans: string[] }
 
 export const emptyRecipe = (): RecipeFormValue => ({
   title: "",
@@ -11,6 +11,5 @@ export const emptyRecipe = (): RecipeFormValue => ({
   steps: [],
   tags: [],
   seasons: [],
-  cooks: [],
   fans: [],
 })
