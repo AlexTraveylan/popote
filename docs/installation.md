@@ -123,8 +123,12 @@ chaque téléphone : ouvrir `http://<ip>:5173` et « Ajouter à l'écran d'accue
 Popote n'a pas d'authentification : ne jamais l'ouvrir sur internet (pas de redirection de port sur la box). Pour y
 accéder de partout, passer par [Tailscale](https://tailscale.com) (réseau privé limité aux appareils du compte) :
 
-- Tailscale sur le PC (Windows) : `tailscale serve --bg --tcp 5173 tcp://127.0.0.1:5173`, puis ouvrir
-  `http://<ip-tailscale-du-pc>:5173` sur le téléphone (Tailscale actif).
+- Activer HTTPS une fois dans la console Tailscale (DNS → HTTPS Certificates). En HTTPS, Safari accepte le
+  service worker de Popote : l'app se rouvre instantanément, même quand iOS l'a déchargée ou que le réseau est
+  mauvais. Le nom de la machine (`<machine>.<tailnet>.ts.net`) apparaît alors dans les registres publics de
+  certificats (sans donner d'accès).
+- Tailscale sur le PC (Windows) : `tailscale serve --bg --https=443 http://127.0.0.1:5173`, puis ouvrir
+  `https://<machine>.<tailnet>.ts.net` sur le téléphone (Tailscale actif) et l'ajouter à l'écran d'accueil.
 - Tailscale déjà installé dans un WSL du même PC : le relais se fait depuis WSL vers le PC Windows vu depuis WSL
   (passerelle par défaut de WSL), qui reste valable en Wi-Fi comme en Ethernet. Cette adresse change quand WSL
   redémarre : un service systemd la recalcule à chaque démarrage. Dans WSL, créer `/usr/local/bin/popote-relay`
@@ -135,12 +139,15 @@ accéder de partout, passer par [Tailscale](https://tailscale.com) (réseau priv
   host=$(ip route | awk '/default/{print $3; exit}')
   tailscale serve --tcp 5173 off >/dev/null 2>&1 || true
   tailscale serve --bg --tcp 5173 "tcp://$host:5173"
+  tailscale serve --bg --https=443 "http://$host:5173"
   ```
 
   puis un service `popote-relay.service` (`Type=oneshot`, `After=tailscaled.service`, `ExecStart=/usr/local/bin/popote-relay`,
   `WantedBy=multi-user.target`) activé avec `sudo systemctl enable --now popote-relay`. Ne pas viser l'adresse
   `192.168.x.y` du PC : elle change si le PC passe du Wi-Fi au câble.
-- Utiliser l'adresse IP Tailscale, pas le nom `*.ts.net` : `vite preview` refuse les noms d'hôte qu'il ne connaît pas.
+- Adresse à utiliser : `https://<machine>.<tailnet>.ts.net` (`vite preview` accepte les noms `.ts.net`,
+  `preview.allowedHosts`). `http://<ip-tailscale>:5173` reste possible mais sans service worker (Safari le réserve
+  au HTTPS).
 
 ## 8. Brancher Claude sur le MCP
 

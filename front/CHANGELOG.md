@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.0 — 2026-11-30
+
+- Service worker (`public/sw.js`, HTTPS seulement) : l'app (pas l'API) est servie depuis l'appareil puis mise à
+  jour en arrière-plan ; une nouvelle version s'affiche à l'ouverture suivante.
+- `vite preview` accepte les noms `.ts.net` (accès HTTPS par Tailscale).
+
 ## 0.6.0 — 2026-11-30
 
 - Stock : « Minimum à garder » dans la fiche d'un article de cuisine, badge « sous le minimum ».

@@ -16,6 +16,10 @@ const queryClient = new QueryClient({
 restoreCache(queryClient)
 persistCache(queryClient)
 
+if (import.meta.env.PROD && "serviceWorker" in navigator) {
+  navigator.serviceWorker.register("/sw.js").catch(() => undefined)
+}
+
 const root = document.getElementById("root")
 if (root === null) throw new Error("#root introuvable")
 

@@ -17,6 +17,7 @@ export default defineConfig(({ mode }) => {
     preview: {
       host: true,
       port: 4173,
+      allowedHosts: [".ts.net"],
       proxy: {
         "/api": { target: apiTarget, changeOrigin: true },
       },
