@@ -31,7 +31,8 @@ supprimée ; on peut la recréer avec `add_recipe` à partir de `recipe` si c'é
 
 ## Stock
 
-- « Il n'y a plus de X » / « bientôt plus de X » : `update_stock_item(name, running_low=true)`.
+- « Il n'y a plus de X » / « bientôt plus de X » : `update_stock_item(name, running_low=true)` ; pour un article de
+  cuisine (avec quantité), `running_low` est ignoré : mettre `quantity=0` (ou la quantité restante).
 - « J'ai racheté X » sans passer par les courses : `update_stock_item(name, quantity=..., unit=..., running_low=false)`.
 - Nouvel article ou mauvais rayon : `update_stock_item(name, category=..., kind=..., channel=...)` (sans
   `category`, un nouvel article va dans `autre`). La famille décide du suivi : seul `kind=ingredient` (cuisine) garde

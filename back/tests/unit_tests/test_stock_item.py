@@ -121,13 +121,13 @@ class TestStockItem:
 
     def test_cooking_item_with_quantity_stays_in_cooking(self) -> None:
         # Given
-        item = StockItem(name=fake.word(), quantity=3, unit="piece", expires_on=TODAY)
+        item = StockItem(name=fake.word(), quantity=3, unit="piece", expires_on=TODAY, running_low=True)
 
         # When
         item.follow_kind_tracking()
 
         # Then
-        assert (item.kind, item.quantity, item.expires_on) == (StockKind.INGREDIENT, 3, TODAY)
+        assert (item.kind, item.quantity, item.expires_on, item.running_low) == (StockKind.INGREDIENT, 3, TODAY, False)
 
     @pytest.mark.parametrize(
         ("kind", "channel"),

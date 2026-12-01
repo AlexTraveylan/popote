@@ -239,7 +239,8 @@ def build_mcp_server(container_provider: Callable[[], Container]) -> MCPServer:
             "kind, category et channel vides : inchangés pour un article existant, valeurs par défaut "
             "(autre, circuit déduit de kind) pour un nouvel article. La famille décide du suivi : seul "
             "kind=ingredient (Cuisine) garde quantité, unité et date ; un ingrédient sans quantité est rangé "
-            "en basique, et les autres familles ne suivent que running_low. min_quantity (même unité que la "
+            "en basique, et les autres familles ne suivent que running_low (ignoré en cuisine : « il n'y a plus de X » "
+            "= quantity=0). min_quantity (même unité que la "
             "quantité, Cuisine seulement) : stock minimum à garder, en dessous l'article passe à racheter "
             "(ex. œufs mangés aussi au petit-déj)."
         )

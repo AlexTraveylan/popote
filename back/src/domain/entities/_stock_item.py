@@ -98,6 +98,8 @@ class StockItem(BaseModel):
             self.kind = StockKind.STAPLE
             self.expires_on = None
             self.min_quantity = None
+        else:
+            self.running_low = False
 
     def expires_within(self, today: date, days: int) -> bool:
         if self.expires_on is None or not self.is_available:

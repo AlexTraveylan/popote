@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.0 — 2026-12-01
+
+- Stock : plus de case « bientôt plus » sur les articles de cuisine (la quantité et le minimum suffisent).
+
 ## 0.7.0 — 2026-11-30
 
 - Service worker (`public/sw.js`, HTTPS seulement) : l'app (pas l'API) est servie depuis l'appareil puis mise à

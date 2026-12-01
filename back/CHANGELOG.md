@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.0 — 2026-12-01
+
+- Cuisine : `running_low` toujours faux (`follow_kind_tracking`) ; la quantité et `min_quantity` décident du
+  réachat. MCP : « il n'y a plus de X » en cuisine = `quantity=0`.
+
 ## 0.7.0 — 2026-11-30
 
 - Stock : seuil `min_quantity` (cuisine) ; en dessous, `below_minimum` et l'article passe à racheter avec la raison

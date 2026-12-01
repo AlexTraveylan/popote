@@ -31,8 +31,8 @@ l'historique des conversations qui l'ont construit. Détail technique : [../back
   **fruits**, **maison** (papier toilette, pastilles lave-vaisselle, croquettes…).
 - Circuits d'achat : **drive**, **marché**, **autre fournisseur**. Les fruits frais vont au marché par défaut : la
   qualité des fruits du drive n'est pas satisfaisante, Claude ne doit pas les commander au drive.
-- **La famille décide du suivi** : tout ce qui est en **cuisine** se suit avec la quantité (et la date), tout le reste
-  juste avec « bientôt plus ». Un article sans quantité n'a rien à faire en cuisine : il est rangé dans les basiques
+- **La famille décide du suivi** : tout ce qui est en **cuisine** se suit avec la quantité (et la date), sans case
+  « bientôt plus » (à 0 ou sous le minimum, il part dans les courses), tout le reste juste avec « bientôt plus ». Un article sans quantité n'a rien à faire en cuisine : il est rangé dans les basiques
   (ex. herbes surgelées). Ajouter un article n'est pas un achat.
 - Un aliment qui sert **dans une recette** va en cuisine, même s'il sert aussi au petit-déj (œufs, bacon, pain de
   mie) : un seul compteur, décompté par « J'ai cuisiné » et à la main (−) pour le petit-déj. Petit-déj et goûters ne

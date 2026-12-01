@@ -14,7 +14,8 @@
 
 **La famille décide du suivi** (`StockItem.follow_kind_tracking`, appliqué par `StockService.add/update`) : seul
 `ingredient` (« Cuisine ») garde quantité, unité et date ; un `ingredient` sans quantité est rangé en `basique` ;
-les autres familles n'ont que la case « bientôt plus » (et perdent `min_quantity`). Un aliment qui sert en recette
+les autres familles n'ont que la case « bientôt plus » (et perdent `min_quantity`) ; en cuisine, `running_low` est
+toujours faux (la quantité et le minimum suffisent). Un aliment qui sert en recette
 va en cuisine même s'il sert aussi au petit-déj (œufs, bacon, pain de mie) : un seul compteur.
 
 `needs_restock = running_low or quantity <= 0 or quantity < min_quantity`. Raison dans la liste à racheter

@@ -108,14 +108,16 @@ function StockRow({
           </button>
         </div>
       )}
-      <label className="check low-check">
-        <input
-          type="checkbox"
-          checked={item.running_low}
-          onChange={(event) => runningLow.mutate(event.target.checked)}
-        />
-        bientôt plus
-      </label>
+      {item.quantity === null && (
+        <label className="check low-check">
+          <input
+            type="checkbox"
+            checked={item.running_low}
+            onChange={(event) => runningLow.mutate(event.target.checked)}
+          />
+          bientôt plus
+        </label>
+      )}
     </SwipeToDelete>
   )
 }
@@ -176,7 +178,7 @@ function StockItemSheet({
       kind: value.kind,
       category: value.category,
       channel: value.channel,
-      running_low: value.runningLow,
+      running_low: counted ? false : value.runningLow,
     }
     if (item === null) {
       return api.addStockItem({
@@ -267,7 +269,7 @@ function StockItemSheet({
         </div>
         <p className="hint">
           {counted
-            ? "Cuisine : la quantité baisse quand une recette l'utilise et remonte avec les courses."
+            ? "Cuisine : la quantité baisse quand une recette l'utilise et remonte avec les courses. À 0 ou sous le minimum, l'article part dans les courses."
             : "Pas de quantité : coche « bientôt plus » quand il faut en racheter."}
           {shelves.length > 1 && " Le rayon range la liste de courses."}
         </p>
@@ -335,14 +337,16 @@ function StockItemSheet({
           </>
         )}
 
-        <label className="check">
-          <input
-            type="checkbox"
-            checked={draft.runningLow}
-            onChange={(event) => set({ runningLow: event.target.checked })}
-          />
-          Bientôt plus : à mettre dans les prochaines courses
-        </label>
+        {!counted && (
+          <label className="check">
+            <input
+              type="checkbox"
+              checked={draft.runningLow}
+              onChange={(event) => set({ runningLow: event.target.checked })}
+            />
+            Bientôt plus : à mettre dans les prochaines courses
+          </label>
+        )}
 
         <ErrorNote error={save.error ?? remove.error} />
         <button type="submit" className="button primary" disabled={save.isPending}>
