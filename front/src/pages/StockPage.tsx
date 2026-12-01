@@ -72,7 +72,7 @@ function StockRow({
       open={open}
       label={item.name}
       disabled={remove.isPending}
-      className={`stock-row ${item.needs_restock ? "needs" : ""}`}
+      className={`stock-row ${item.quantity === null ? "" : "counted"} ${item.needs_restock ? "needs" : ""}`}
       onOpenChange={onOpenChange}
       onDelete={deleteItem}
     >

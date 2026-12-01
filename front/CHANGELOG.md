@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.1 — 2026-12-01
+
+- Stock : un article de cuisine tient sur une ligne (nom à gauche, quantité à droite).
+
 ## 0.8.0 — 2026-12-01
 
 - Stock : plus de case « bientôt plus » sur les articles de cuisine (la quantité et le minimum suffisent).

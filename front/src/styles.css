@@ -908,6 +908,11 @@ textarea {
   }
 }
 
+.stock-row.counted {
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "name qty";
+}
+
 .stock-row.needs {
   border-color: var(--danger);
 }
