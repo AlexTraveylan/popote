@@ -56,17 +56,27 @@ panier. Lister à part, pour information, `to_buy_fresh_market` et `to_buy_other
 
 Dans le navigateur de l'utilisateur (le site du drive habituel, compte déjà connecté) :
 
+- suivre l'ordre de choix des `notes` du foyer (produit habituel, favoris du site, promos, prix au kilo…) ; lire
+  d'abord les pages de favoris et de promos du drive quand les notes en donnent l'adresse ;
 - chercher chaque produit, préférer le libellé déjà acheté, prendre une alternative proche si indisponible et le dire ;
+- avant d'ajouter ou de remplacer un produit, regarder s'il est déjà dans le panier (recherche sans tenir compte
+  des majuscules) : un produit habituel déjà présent ne se remplace pas ;
 - **ne jamais valider la commande, choisir un créneau payant, ni payer** : l'utilisateur le fait lui-même ;
 - en cas de captcha ou de vérification anti-robot : s'arrêter et demander à l'utilisateur de la faire ;
 - ne jamais saisir de mot de passe ni de données bancaires.
 
-Terminer par un récapitulatif : produits ajoutés, remplacements, introuvables, total du panier.
+Terminer par un récapitulatif : produits ajoutés, remplacements, introuvables, total du panier. Une préférence
+donnée en route (« plus jamais cette marque », « en bocal ») se mémorise tout de suite avec `add_household_note`.
 
 ## 5. Enregistrer les courses dans Popote
 
 Quand l'utilisateur confirme que la commande est passée (ou pour des courses faites ailleurs), appeler
-`record_shopping_trip` avec seulement ce qui a réellement été acheté :
+`record_shopping_trip` avec seulement ce qui a réellement été acheté. L'utilisateur modifie souvent le panier à la
+main : relire le **détail de la commande** sur le site (« Mes commandes »), pas le panier préparé.
+
+Historique manquant (premières courses, commandes passées sans Claude) : lire les anciennes commandes du site et les
+enregistrer avec `update_stock=false` (route HTTP `POST /api/shopping/trips?update_stock=false`) pour apprendre les
+produits habituels sans toucher au stock. Le `record_shopping_trip` du MCP, lui, remet toujours le stock à jour.
 
 - `store` (nom du magasin), `channel` (`drive`, `marche` ou `autre`), `total` si connu ;
 - pour chaque ligne : `product_name` = libellé exact du magasin, `stock_name` = nom générique de l'ingrédient tel
@@ -75,6 +85,8 @@ Quand l'utilisateur confirme que la commande est passée (ou pour des courses fa
   Si l'article du stock est compté en tranches ou en pièces (`get_shopping_context` → `in_stock`), donner
   `pack_quantity` dans cette unité : nombre de tranches ou de pièces du paquet, lu sur le libellé (« 14 tranches »)
   ou, à défaut, sur la fiche produit du drive. Popote lit aussi le libellé tout seul quand il le contient.
+  `stock_name` reprend exactement le nom du stock existant ; un nom inconnu crée un nouvel article.
 
-Le stock se remet à jour tout seul (quantités ajoutées, « bientôt plus » décoché). Une nouvelle préférence apprise en
-route (« plus de cette marque ») se mémorise avec `add_household_note`.
+Le stock se remet à jour tout seul (quantités ajoutées, « bientôt plus » décoché). Relire ensuite le stock des
+articles achetés : une quantité restée à 0 ou un mauvais regroupement se corrige avec `update_stock_item`. Si un
+article se rachète toujours en même quantité (« 30 œufs »), le noter avec `update_stock_item(refill_quantity=…)`.
