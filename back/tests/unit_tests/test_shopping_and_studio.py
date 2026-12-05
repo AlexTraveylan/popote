@@ -63,6 +63,76 @@ class TestShoppingService:
         assert stock["potimarron"].unit == "piece"
         assert trip.computed_total == round(2.76 * 2 + 4.65 + 2.49, 2)
 
+    async def test_record_trip_counts_packs_for_item_tracked_in_pieces_and_keeps_names_apart(self) -> None:
+        # Given
+        container = build_container()
+        await container.stock_service.add(NewStockItem(name="mozzarella", quantity=1, unit="piece"))
+        await container.stock_service.add(NewStockItem(name="bœuf à braiser", quantity=1, unit="kg"))
+        trip = _trip(
+            [
+                PurchasedItem(
+                    product_name="Mozzarella 125g",
+                    stock_name="mozzarella",
+                    packs=3,
+                    pack_quantity=125,
+                    pack_unit="g",
+                ),
+                PurchasedItem(
+                    product_name="Steaks de boeuf 260g",
+                    stock_name="bœuf",
+                    pack_quantity=260,
+                    pack_unit="g",
+                ),
+            ],
+        )
+
+        # When
+        await container.shopping_service.record_trip(trip)
+        stock = {item.name: item for item in await container.stock_service.list_items()}
+
+        # Then
+        assert stock["mozzarella"].quantity == 4
+        assert stock["bœuf à braiser"].quantity == 1
+        assert stock["bœuf"].quantity == 260
+
+    async def test_record_trip_reads_slice_count_in_product_label(self) -> None:
+        # Given
+        container = build_container()
+        await container.stock_service.add(NewStockItem(name="pain de mie", quantity=0, unit="tranche"))
+        trip = _trip(
+            [
+                PurchasedItem(
+                    product_name="Pain de mie aux graines 14 tranches 500g",
+                    stock_name="pain de mie",
+                    kind=StockKind.BREAKFAST_SNACK,
+                    packs=2,
+                ),
+            ],
+        )
+
+        # When
+        await container.shopping_service.record_trip(trip)
+        stock = {item.name: item for item in await container.stock_service.list_items()}
+
+        # Then
+        assert stock["pain de mie"].quantity == 28
+        assert stock["pain de mie"].unit == "tranche"
+
+    async def test_context_gives_quantity_to_buy_up_to_refill_level(self) -> None:
+        # Given
+        container = build_container()
+        await container.stock_service.add(
+            NewStockItem(name="œufs", quantity=4, unit="piece", min_quantity=6, refill_quantity=30),
+        )
+
+        # When
+        context = await container.shopping_service.context(TODAY)
+
+        # Then
+        eggs = next(item for item in context.to_buy_drive if item.name == "œufs")
+        assert eggs.refill_quantity == 30
+        assert eggs.to_buy_quantity == 26
+
     async def test_context_lists_items_below_their_minimum(self) -> None:
         # Given
         container = build_container()
@@ -127,6 +197,52 @@ class TestShoppingService:
         assert context.upcoming_plan[0].missing == ["bœuf"]
         tastes = {taste.member: taste for taste in context.member_tastes}
         assert tastes["Sam"].likes == ["Lomo saltado"]
+
+    async def test_context_sums_planned_needs_minus_stock(self) -> None:
+        # Given
+        container = build_container()
+        await container.stock_service.add(NewStockItem(name="carottes", quantity=2, unit="piece"))
+        await container.stock_service.add(NewStockItem(name="riz basmati", quantity=1, unit="kg"))
+        await container.stock_service.add(NewStockItem(name="sel", kind=StockKind.STAPLE))
+        await container.stock_service.add(NewStockItem(name="courgettes", quantity=1, unit="piece"))
+        chili = await container.recipe_service.create(
+            recipe_content("Chili", [("carottes", 2, "piece"), ("riz basmati", 300, "g"), ("sel", None, None)]),
+            [],
+            RecipeSource.SEED,
+        )
+        couscous = await container.recipe_service.create(
+            recipe_content("Couscous", [("carottes", 4, "pièces"), ("courgettes", 300, "g"), ("navets", 2, "piece")]),
+            [],
+            RecipeSource.SEED,
+        )
+        await container.planning_service.plan(TODAY + timedelta(days=1), MealSlot.DINNER, chili.id, None)
+        await container.planning_service.plan(TODAY + timedelta(days=2), MealSlot.DINNER, couscous.id, None)
+
+        # When
+        context = await container.shopping_service.context(TODAY)
+
+        # Then
+        lines = {line.name: line for line in context.to_buy_for_plan}
+        assert set(lines) == {"carottes", "navets", "courgettes"}
+        assert (lines["carottes"].status, lines["carottes"].to_buy_quantity) == ("a_acheter", 4)
+        assert lines["carottes"].for_recipes == ["Chili", "Couscous"]
+        assert (lines["navets"].to_buy_quantity, lines["navets"].in_stock) == (2, None)
+        assert lines["courgettes"].status == "a_verifier"
+
+    async def test_context_lists_planned_meals_never_cooked(self) -> None:
+        # Given
+        container = build_container()
+        cooked = await container.recipe_service.create(recipe_content("Pâtes", []), [], RecipeSource.SEED)
+        skipped = await container.recipe_service.create(recipe_content("Quiche", []), [], RecipeSource.SEED)
+        await container.planning_service.plan(TODAY - timedelta(days=5), MealSlot.DINNER, cooked.id, None)
+        await container.planning_service.plan(TODAY - timedelta(days=4), MealSlot.DINNER, skipped.id, None)
+        await container.cooking_service.cook(cooked.id, "Alex", None, TODAY - timedelta(days=4))
+
+        # When
+        context = await container.shopping_service.context(TODAY)
+
+        # Then
+        assert context.skipped_planned_meals == ["Quiche"]
 
     async def test_purchase_history_filters_by_ingredient(self) -> None:
         # Given

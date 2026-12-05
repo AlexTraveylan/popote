@@ -39,6 +39,8 @@ l'historique des conversations qui l'ont construit. Détail technique : [../back
   garde que ce qui ne sert jamais en recette (céréales, compotes, biscuits).
 - **Minimum à garder** (cuisine, facultatif) : en dessous, l'article passe tout seul « à racheter » (« sous le
   minimum »), sans attendre qu'il soit épuisé. Utile pour ce qu'on mange aussi hors recettes.
+- **Remplir jusqu'à** (cuisine, facultatif) : la quantité à avoir après les courses (ex. 30 œufs). Quand l'article
+  est à racheter, la liste dit combien en acheter pour y revenir.
 - Le **rayon** (fruits et légumes, crèmerie, surgelés…) ne sert qu'à ranger la liste de courses ; le formulaire ne
   propose que les rayons qui ont du sens pour la famille (aucun choix pour les fruits).
 - La recherche du stock porte sur **toutes les familles** ; le filtre « À racheter » aussi.
@@ -49,8 +51,8 @@ l'historique des conversations qui l'ont construit. Détail technique : [../back
 - « J'ai cuisiné ça » enregistre le repas pour la personne connectée, aujourd'hui, et **ne décompte que la famille
   cuisine** (quantités converties g/kg, ml/cl/l). Les basiques et consommables se gèrent à la main avec « bientôt plus ».
 - Un message permet d'annuler juste après (le stock est rendu).
-- Il n'y a **pas de planning** : on choisit ce qu'on cuisine dans la liste du jour. L'API garde des routes de planning
-  (`/api/plan`, outils MCP `plan_meal`) que le front n'utilise plus.
+- Le front n'affiche **pas de planning** : on choisit ce qu'on cuisine dans la liste du jour. Le planning sert à Claude
+  pour les courses de la semaine (outils MCP `plan_meal`, `unplan_meal`, voir « Serveur MCP »).
 
 ### Goûts
 
@@ -89,6 +91,12 @@ Outils : contexte de courses complet, ingrédients disponibles, idées du jour (
 ajout/modification de recette, enregistrement d'une course (réassort automatique), historique d'achats, mise à jour
 d'un article, notes du foyer, historique des repas, planning. Parcours type et détails :
 [../back/docs/mcp.md](../back/docs/mcp.md). Mode d'emploi et skills : [utiliser-avec-claude.md](utiliser-avec-claude.md).
+
+Courses de la semaine : Claude prévoit les repas à la maison (`plan_meal`) d'après les goûts, ce qui est vraiment
+cuisiné et le stock, puis le contexte donne `to_buy_for_plan` (quantités cumulées des recettes moins le stock). Il
+apprend à chaque tour : le menu repose sur un socle de recettes aimées ou souvent cuisinées, avec 1 à 2
+découvertes au plus (marquées « À découvrir » dans l'app, gardées si elles plaisent) ; recettes prévues mais jamais cuisinées
+(`skipped_planned_meals`) écartées. D'où l'importance de `mark_cooked`.
 
 Règles données à Claude : appeler `get_shopping_context` avant les courses ; pas de fruits frais au drive ; après la
 commande, `record_shopping_trip` avec les produits réellement mis au panier (nom générique + libellé exact du magasin).

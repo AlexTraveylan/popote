@@ -1,6 +1,6 @@
 from datetime import timedelta
 
-from src.domain.constants import RECENTLY_COOKED_DAYS
+from src.domain.constants import COOKING_HISTORY_DAYS
 from src.domain.household import Household
 from src.domain.ports import CookLogRepository, RecipeRepository, StockRepository
 from src.domain.suggestions import Suggestion, SuggestionCriteria, rank_recipes
@@ -23,7 +23,7 @@ class SuggestionService:
         if criteria.member is not None:
             criteria = criteria.model_copy(update={"member": self._household.ensure_member(criteria.member)})
         logs = await self._logs.list_between(
-            criteria.today - timedelta(days=RECENTLY_COOKED_DAYS),
+            criteria.today - timedelta(days=COOKING_HISTORY_DAYS),
             criteria.today,
         )
         return rank_recipes(

@@ -59,6 +59,7 @@ class StockItem(BaseModel):
     expires_on: date | None = None
     running_low: bool = False
     min_quantity: float | None = None
+    refill_quantity: float | None = None
     updated_at: datetime = Field(default_factory=_now)
 
     @property
@@ -94,10 +95,12 @@ class StockItem(BaseModel):
             self.unit = None
             self.expires_on = None
             self.min_quantity = None
+            self.refill_quantity = None
         elif self.quantity is None:
             self.kind = StockKind.STAPLE
             self.expires_on = None
             self.min_quantity = None
+            self.refill_quantity = None
         else:
             self.running_low = False
 
@@ -150,3 +153,6 @@ class StockItem(BaseModel):
         converted = convert(quantity, unit, self.unit)
         if converted is not None:
             self.quantity = round(max(self.quantity, 0) + converted, 3)
+        elif self.quantity <= 0:
+            self.quantity = quantity
+            self.unit = normalize_unit(unit)

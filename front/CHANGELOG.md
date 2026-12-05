@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.0 — 2026-12-05
+
+- Stock : champ « Remplir jusqu'à » (cuisine) ; la liste de courses affiche la quantité à acheter.
+
 ## 0.8.1 — 2026-12-01
 
 - Stock : un article de cuisine tient sur une ligne (nom à gauche, quantité à droite).

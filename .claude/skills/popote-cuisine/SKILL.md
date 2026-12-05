@@ -41,6 +41,7 @@ supprimée ; on peut la recréer avec `add_recipe` à partir de `recipe` si c'é
 - Un aliment qui sert en recette va en cuisine même s'il sert aussi au petit-déj (œufs, bacon, pain de mie).
   « J'ai mangé 2 œufs » : baisser la quantité avec `update_stock_item(name, quantity=<reste>)`.
 - « Il faut toujours avoir au moins 6 œufs » : `update_stock_item(name, min_quantity=6)` (même unité que la quantité).
+- « Pour remplir le stock d'œufs, il en faut 30 » : `update_stock_item(name, refill_quantity=30)`.
 - Ce qu'il y a à la maison : `list_available_ingredients`.
 
 Ne jamais inventer un article ou une recette : chercher d'abord (`list_recipes`, `list_available_ingredients`).

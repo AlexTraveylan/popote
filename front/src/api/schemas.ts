@@ -63,6 +63,7 @@ export const StockItem = Schema.Struct({
   expires_on: Nullable(Schema.String),
   running_low: Schema.Boolean,
   min_quantity: Nullable(Schema.Number),
+  refill_quantity: Schema.optionalWith(Nullable(Schema.Number), { default: () => null }),
   is_out: Schema.Boolean,
   below_minimum: Schema.Boolean,
   needs_restock: Schema.Boolean,
@@ -167,6 +168,8 @@ export const ToBuyItem = Schema.Struct({
   channel: ShoppingChannel,
   reason: Schema.String,
   preferred_product: Nullable(Schema.String),
+  unit: Schema.optionalWith(Nullable(Schema.String), { default: () => null }),
+  to_buy_quantity: Schema.optionalWith(Nullable(Schema.Number), { default: () => null }),
 })
 export type ToBuyItem = typeof ToBuyItem.Type
 

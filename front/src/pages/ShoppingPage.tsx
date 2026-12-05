@@ -32,6 +32,12 @@ function ToBuyList({ title, hint, items }: { title: string; hint: string; items:
                   {" "}
                   · {KIND_LABELS[item.kind]} · {item.reason}
                 </span>
+                {item.to_buy_quantity !== null && item.to_buy_quantity > 0 && (
+                  <p className="small">
+                    À acheter : {item.to_buy_quantity}
+                    {item.unit && item.unit !== "piece" ? ` ${item.unit}` : ""}
+                  </p>
+                )}
                 {item.preferred_product && <p className="small muted">Habituel : {item.preferred_product}</p>}
               </div>
               {id && (

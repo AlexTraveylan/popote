@@ -1,5 +1,30 @@
 # Changelog
 
+## 0.10.0 — 2026-12-05
+
+- Stock : `refill_quantity` (« remplir jusqu'à », cuisine) ; la liste à racheter donne `to_buy_quantity`
+  (ex. œufs : remplir à 30). MCP `update_stock_item(refill_quantity)`. Lecture « 2x7 tranches » dans les libellés.
+
+## 0.9.1 — 2026-12-05
+
+- Correspondance des noms : un nom du stock avec complément (« bœuf à braiser », « noix de cajou », « ail en poudre »)
+  ou transformation (« oignons frits », « raisins secs ») ne répond plus au nom court.
+- Achats : une quantité dans une unité incompatible n'est plus ignorée ; article vide → prend l'unité de l'achat,
+  article compté en pièces → nombre de paquets. Le nombre de tranches / pièces est lu dans le libellé du produit
+  (« 14 tranches » × 2 paquets = 28 tranches) ; unité `tranche` reconnue. Consigne MCP `record_shopping_trip` : quantité
+  dans l'unité du stock, lue sur le libellé ou la fiche produit.
+
+## 0.9.0 — 2026-12-05
+
+- Courses de la semaine : le contexte de courses calcule `to_buy_for_plan` (besoins cumulés des repas prévus moins
+  le stock, `a_acheter` / `a_verifier`) et `skipped_planned_meals` (prévus sans `mark_cooked`) pour apprendre des
+  semaines passées. MCP `unplan_meal`. Le skill `popote-courses` décrit le parcours semaine.
+- Socle de recettes : `core_recipes` / `discovery_candidates` dans le contexte de courses ; `suggest_recipes`
+  ajoute +40 aux recettes du socle et marque les autres « À découvrir » (historique sur 30 jours). Le skill limite
+  les découvertes à 1-2 par semaine ; le planning reste interne aux courses.
+- Correspondance des noms (`names_match`) : le premier mot doit être le même (« tomates » ne trouve plus
+  « purée de tomates »).
+
 ## 0.8.0 — 2026-12-01
 
 - Cuisine : `running_low` toujours faux (`follow_kind_tracking`) ; la quantité et `min_quantity` décident du

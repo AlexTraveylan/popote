@@ -1,7 +1,7 @@
 import pytest
 
 from src.domain.names import names_match, normalize_name
-from src.domain.units import convert, normalize_unit
+from src.domain.units import convert, count_in_label, normalize_unit
 
 
 class TestNames:
@@ -35,6 +35,14 @@ class TestNames:
             ("pommes de terre", "pommes", False),
             ("lardons fumés", "lardons", False),
             ("carottes", "patates douces", False),
+            ("tomates", "purée de tomates", False),
+            ("oignons", "oignons rouges", True),
+            ("oignons", "oignons frits", False),
+            ("bœuf", "bœuf à braiser", False),
+            ("noix", "noix de cajou", False),
+            ("ail", "ail en poudre", False),
+            ("raisins", "raisins secs", False),
+            ("pommes de terre", "pommes de terre", True),
             ("", "sel", False),
         ],
     )
@@ -78,6 +86,26 @@ class TestUnits:
 
         # Then
         assert converted == expected
+
+    @pytest.mark.parametrize(
+        ("label", "unit", "expected"),
+        [
+            ("Pain de mie aux céréales 14 tranches 500g", "tranche", 14.0),
+            ("Véritables merguez 6 pièces 330g", "piece", 6.0),
+            ("Poitrine nature tranches fines 2x100g", "tranche", None),
+            ("HERTA Poitrine fumée en tranches 2x7 tranches", "tranche", 14.0),
+            ("Pain de mie 14 tranches 500g", "g", None),
+        ],
+    )
+    def test_count_in_label(self, label: str, unit: str, expected: float | None) -> None:
+        # Given
+        product = label
+
+        # When
+        counted = count_in_label(product, unit)
+
+        # Then
+        assert counted == expected
 
     def test_normalize_unit_ignores_blank(self) -> None:
         # Given

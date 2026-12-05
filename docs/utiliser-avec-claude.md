@@ -89,7 +89,7 @@ Claude choisit le skill tout seul d'après la demande ; on peut aussi le forcer 
 | `update_stock_item` | Mettre à jour ou créer un article (quantité, « bientôt plus », date, famille, rayon, circuit, minimum à garder) |
 | `add_household_note` | Mémoriser une préférence du foyer |
 | `get_cooking_history` | Repas cuisinés récemment |
-| `plan_meal`, `list_planned_meals` | Planning (gardé pour compatibilité, plus utilisé par l'app) |
+| `plan_meal`, `list_planned_meals`, `unplan_meal` | Planning de la semaine, base du calcul des courses (`to_buy_for_plan`) |
 
 ## Règles données à Claude
 

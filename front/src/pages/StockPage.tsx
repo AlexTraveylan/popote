@@ -36,6 +36,7 @@ const restorable = (item: StockItem): NewStockItem => ({
   expires_on: item.expires_on,
   running_low: item.running_low,
   min_quantity: item.min_quantity,
+  refill_quantity: item.refill_quantity,
 })
 
 function StockRow({
@@ -131,6 +132,7 @@ type Draft = {
   unit: string
   expiresOn: string
   minQuantity: string
+  refillQuantity: string
   runningLow: boolean
 }
 
@@ -144,6 +146,8 @@ const draftFrom = (item: StockItem | null, kind: StockKind): Draft => ({
   expiresOn: item?.expires_on ?? "",
   minQuantity:
     item?.min_quantity === null || item?.min_quantity === undefined ? "" : String(item.min_quantity),
+  refillQuantity:
+    item?.refill_quantity === null || item?.refill_quantity === undefined ? "" : String(item.refill_quantity),
   runningLow: item?.running_low ?? false,
 })
 
@@ -172,6 +176,7 @@ function StockItemSheet({
     const counted = tracksQuantity(value.kind)
     const quantity = counted ? parseAmount(value.quantity) : null
     const minQuantity = counted ? parseAmount(value.minQuantity) : null
+    const refillQuantity = counted ? parseAmount(value.refillQuantity) : null
     const expiresOn = counted ? value.expiresOn : ""
     const common = {
       name: value.name.trim(),
@@ -187,6 +192,7 @@ function StockItemSheet({
         unit: quantity === null ? null : value.unit.trim() || null,
         expires_on: expiresOn || null,
         min_quantity: minQuantity,
+        refill_quantity: refillQuantity,
       })
     }
     return api.updateStockItem(item.id, {
@@ -195,6 +201,7 @@ function StockItemSheet({
       ...(quantity === null ? { clear_quantity: true } : { quantity }),
       ...(expiresOn ? { expires_on: expiresOn } : { clear_expiry: true }),
       ...(minQuantity === null ? { clear_min_quantity: true } : { min_quantity: minQuantity }),
+      ...(refillQuantity === null ? { clear_refill_quantity: true } : { refill_quantity: refillQuantity }),
     })
   })
   const remove = useApiMutation(() => api.deleteStockItem(item?.id ?? ""))
@@ -334,6 +341,17 @@ function StockItemSheet({
               En dessous, l'article passe tout seul dans les courses. Utile pour ce qu'on mange aussi hors
               recettes.
             </p>
+            <label className="field">
+              <span>Remplir jusqu'à (facultatif)</span>
+              <input
+                id="stock-refill-quantity"
+                inputMode="decimal"
+                placeholder="Ex. 30 œufs après les courses"
+                value={draft.refillQuantity}
+                onChange={(event) => set({ refillQuantity: event.target.value })}
+              />
+            </label>
+            <p className="hint">Les courses proposent d'acheter de quoi revenir à cette quantité.</p>
           </>
         )}
 

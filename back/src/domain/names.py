@@ -3,6 +3,8 @@ import unicodedata
 
 _NON_WORD = re.compile(r"[^a-z0-9]+")
 _STOP_WORDS = frozenset({"de", "d", "du", "des", "la", "le", "les", "l", "a", "au", "aux", "en", "et"})
+_PREPOSITIONS = frozenset({"de", "d", "du", "des", "a", "au", "aux", "en"})
+_PROCESSED = frozenset({"frit", "sec", "seche", "sechee", "poudre"})
 
 
 _LIGATURES = str.maketrans({"œ": "oe", "Œ": "oe", "æ": "ae", "Æ": "ae"})
@@ -19,9 +21,12 @@ def _singular(word: str) -> str:
     return word
 
 
+def _words(name: str) -> list[str]:
+    return _NON_WORD.sub(" ", _strip_accents(name).lower()).split()
+
+
 def name_tokens(name: str) -> tuple[str, ...]:
-    cleaned = _NON_WORD.sub(" ", _strip_accents(name).lower())
-    return tuple(_singular(word) for word in cleaned.split() if word not in _STOP_WORDS)
+    return tuple(_singular(word) for word in _words(name) if word not in _STOP_WORDS)
 
 
 def normalize_name(name: str) -> str:
@@ -29,8 +34,12 @@ def normalize_name(name: str) -> str:
 
 
 def names_match(wanted: str, candidate: str) -> bool:
-    wanted_tokens = set(name_tokens(wanted))
-    candidate_tokens = set(name_tokens(candidate))
-    if not wanted_tokens or not candidate_tokens:
+    wanted_tokens = name_tokens(wanted)
+    candidate_tokens = name_tokens(candidate)
+    if not wanted_tokens or not candidate_tokens or wanted_tokens[0] != candidate_tokens[0]:
         return False
-    return wanted_tokens <= candidate_tokens
+    if not set(wanted_tokens) <= set(candidate_tokens):
+        return False
+    if (set(candidate_tokens) - set(wanted_tokens)) & _PROCESSED:
+        return False
+    return not (set(_words(candidate)) - set(_words(wanted))) & _PREPOSITIONS

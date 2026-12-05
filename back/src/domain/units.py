@@ -1,3 +1,4 @@
+import re
 from typing import Final
 
 _ALIASES: Final[dict[str, str]] = {
@@ -21,6 +22,8 @@ _ALIASES: Final[dict[str, str]] = {
     "unite": "piece",
     "unité": "piece",
     "unités": "piece",
+    "tranche": "tranche",
+    "tranches": "tranche",
 }
 
 _BASE_FACTORS: Final[dict[str, tuple[str, float]]] = {
@@ -30,6 +33,9 @@ _BASE_FACTORS: Final[dict[str, tuple[str, float]]] = {
     "cl": ("ml", 10.0),
     "l": ("ml", 1000.0),
 }
+
+_COUNTED_UNITS: Final = frozenset({"piece", "tranche"})
+_LABEL_COUNT: Final = re.compile(r"(?:(\d+)\s*[xX]\s*)?(\d+)\s*([^\W\d_]+)")
 
 
 def normalize_unit(unit: str | None) -> str | None:
@@ -51,3 +57,13 @@ def convert(quantity: float, from_unit: str | None, to_unit: str | None) -> floa
     if source_base is None or target_base is None or source_base[0] != target_base[0]:
         return None
     return quantity * source_base[1] / target_base[1]
+
+
+def count_in_label(label: str, unit: str | None) -> float | None:
+    wanted = normalize_unit(unit)
+    if wanted not in _COUNTED_UNITS:
+        return None
+    for packs, value, word in _LABEL_COUNT.findall(label):
+        if normalize_unit(word) == wanted:
+            return float(value) * int(packs or 1)
+    return None

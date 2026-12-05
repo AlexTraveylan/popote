@@ -57,6 +57,17 @@ class TestStockItem:
         assert item.quantity == 500
         assert item.expires_on == TODAY + timedelta(days=2)
 
+    def test_restock_empty_item_takes_unit_of_purchase_when_units_differ(self) -> None:
+        # Given
+        item = StockItem(name="pain de mie", quantity=0, unit="tranche")
+
+        # When
+        item.restock(500, "g", None)
+
+        # Then
+        assert item.quantity == 500
+        assert item.unit == "g"
+
     @pytest.mark.parametrize(
         ("days_left", "expected"),
         [(0, True), (3, True), (4, False)],

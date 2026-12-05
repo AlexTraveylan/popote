@@ -18,6 +18,7 @@ from src.domain.ports import (
     StockRepository,
 )
 from src.domain.shopping import ShoppingContext, build_shopping_context
+from src.domain.units import convert, count_in_label, normalize_unit
 
 
 class PurchaseRecord(BaseModel):
@@ -37,6 +38,18 @@ def _stock_amount(item: PurchasedItem) -> tuple[float | None, str | None]:
     return None, None
 
 
+def _amount_in_stock_unit(item: PurchasedItem, target: StockItem) -> tuple[float | None, str | None]:
+    quantity, unit = _stock_amount(item)
+    if target.unit is None or (quantity is not None and convert(quantity, unit, target.unit) is not None):
+        return quantity, unit
+    counted = count_in_label(item.product_name, target.unit)
+    if counted is not None:
+        return counted * item.packs, target.unit
+    if quantity is not None and normalize_unit(target.unit) == "piece":
+        return float(item.packs), "piece"
+    return quantity, unit
+
+
 def _apply_purchase(item: PurchasedItem, stock: list[StockItem]) -> StockItem:
     existing = find_stock_item(item.stock_name, stock)
     target = existing or StockItem(
@@ -47,7 +60,7 @@ def _apply_purchase(item: PurchasedItem, stock: list[StockItem]) -> StockItem:
     )
     if existing is None:
         stock.append(target)
-    quantity, unit = _stock_amount(item)
+    quantity, unit = _amount_in_stock_unit(item, target)
     target.restock(quantity, unit, item.expires_on)
     return target
 
@@ -116,6 +129,9 @@ class ShoppingService:
             recipes=await self._recipes.list_all(),
             recent_logs=await self._logs.list_between(today - timedelta(days=COOKING_HISTORY_DAYS), today),
             plan=await self._plan.list_between(today, today + timedelta(days=UPCOMING_PLAN_DAYS)),
+            past_plan=await self._plan.list_between(
+                today - timedelta(days=COOKING_HISTORY_DAYS), today - timedelta(days=2)
+            ),
             trips=await self._trips.list_all(),
             notes=await self._notes.list_all(),
             today=today,

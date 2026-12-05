@@ -21,6 +21,7 @@ class NewStockItem(BaseModel):
     expires_on: date | None = None
     running_low: bool = False
     min_quantity: float | None = None
+    refill_quantity: float | None = None
 
 
 class StockItemPatch(BaseModel):
@@ -36,6 +37,8 @@ class StockItemPatch(BaseModel):
     running_low: bool | None = None
     min_quantity: float | None = None
     clear_min_quantity: bool = False
+    refill_quantity: float | None = None
+    clear_refill_quantity: bool = False
 
 
 class StockService:
@@ -74,6 +77,7 @@ class StockService:
             expires_on=new_item.expires_on,
             running_low=new_item.running_low,
             min_quantity=new_item.min_quantity,
+            refill_quantity=new_item.refill_quantity,
         )
         item.follow_kind_tracking()
         await self._stock.save(item)
@@ -82,7 +86,8 @@ class StockService:
     async def update(self, item_id: UUID, patch: StockItemPatch) -> StockItem:
         item = await self.get(item_id)
         changes = patch.model_dump(
-            exclude_none=True, exclude={"clear_quantity", "clear_expiry", "clear_min_quantity", "unit"}
+            exclude_none=True,
+            exclude={"clear_quantity", "clear_expiry", "clear_min_quantity", "clear_refill_quantity", "unit"},
         )
         updated = item.model_copy(update=changes)
         if patch.unit is not None:
@@ -93,6 +98,8 @@ class StockService:
             updated.expires_on = None
         if patch.clear_min_quantity:
             updated.min_quantity = None
+        if patch.clear_refill_quantity:
+            updated.refill_quantity = None
         updated.follow_kind_tracking()
         updated.updated_at = datetime.now(UTC)
         await self._stock.save(updated)

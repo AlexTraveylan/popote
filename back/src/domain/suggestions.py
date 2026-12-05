@@ -4,9 +4,11 @@ from pydantic import BaseModel
 
 from src.domain.availability import RecipeAvailability, assess_recipe
 from src.domain.constants import (
+    CORE_MIN_TIMES_COOKED,
     DEFAULT_SUGGESTION_LIMIT,
     RECENTLY_COOKED_DAYS,
     SCORE_AVAILABILITY_WEIGHT,
+    SCORE_CORE_BONUS,
     SCORE_EXPIRING_BONUS,
     SCORE_IN_SEASON_BONUS,
     SCORE_MEMBER_FAN_BONUS,
@@ -42,6 +44,17 @@ class Suggestion(BaseModel):
 def _last_cooked_on(recipe: Recipe, logs: list[CookLog]) -> date | None:
     dates = [log.cooked_on for log in logs if log.recipe_id == recipe.id]
     return max(dates) if dates else None
+
+
+def is_core_recipe(recipe: Recipe, logs: list[CookLog]) -> bool:
+    times_cooked = sum(1 for log in logs if log.recipe_id == recipe.id)
+    return bool(recipe.fans) or times_cooked >= CORE_MIN_TIMES_COOKED
+
+
+def _core_reasons(recipe: Recipe, logs: list[CookLog]) -> tuple[float, list[str]]:
+    if is_core_recipe(recipe, logs):
+        return SCORE_CORE_BONUS, []
+    return 0.0, ["À découvrir"]
 
 
 def _is_eligible(recipe: Recipe, criteria: SuggestionCriteria) -> bool:
@@ -120,6 +133,7 @@ def _suggest(
         _history_reasons(recipe, logs, criteria.today),
         _season_reasons(recipe, criteria.target_season),
         _member_reasons(recipe, criteria),
+        _core_reasons(recipe, logs),
     ]
     return Suggestion(
         recipe=recipe,

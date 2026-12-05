@@ -1,10 +1,11 @@
 from collections import Counter, defaultdict
 from datetime import date, timedelta
+from enum import StrEnum
 from typing import Final
 
 from pydantic import BaseModel
 
-from src.domain.availability import assess_recipe
+from src.domain.availability import assess_recipe, find_stock_item
 from src.domain.constants import EXPIRING_SOON_DAYS, FAVORITE_PRODUCTS_LIMIT, RECENT_TRIPS_LIMIT
 from src.domain.entities import (
     CookLog,
@@ -19,6 +20,8 @@ from src.domain.entities import (
     StockKind,
 )
 from src.domain.names import normalize_name
+from src.domain.suggestions import is_core_recipe
+from src.domain.units import convert, normalize_unit
 
 SHOPPING_GUIDANCE: Final = [
     "Ne mets dans le panier du drive que les articles de to_buy_drive, plus ce qu'il faut pour les recettes prévues.",
@@ -26,6 +29,12 @@ SHOPPING_GUIDANCE: Final = [
     "Les articles de to_buy_other viennent d'un autre fournisseur : ne les ajoute pas au panier.",
     "Un article « sous le minimum » (min_quantity) sert aussi hors recettes (petit-déj…) : achètes-en "
     "assez pour repasser nettement au-dessus du minimum.",
+    "Quand to_buy_quantity est renseigné (refill_quantity), achète cette quantité pour remplir le stock.",
+    "to_buy_for_plan = ce qu'il faut acheter pour les repas prévus (quantités cumulées moins le stock) ; "
+    "« a_verifier » quand les unités ne se comparent pas (pièces contre grammes) : estime toi-même.",
+    "Menu de la semaine : l'essentiel dans core_recipes (aimées ou souvent faites), 1 à 2 recettes de "
+    "discovery_candidates au plus, signalées comme découvertes ; le stock sert à choisir dans le socle.",
+    "Évite de reprévoir les recettes de skipped_planned_meals (prévues mais jamais cuisinées).",
     "Privilégie preferred_products (les produits déjà achetés) avant de chercher d'autres références.",
     "Après la commande, appelle record_shopping_trip avec les produits réellement mis au panier.",
 ]
@@ -52,6 +61,8 @@ class ToBuyItem(BaseModel):
     quantity: float | None = None
     unit: str | None = None
     min_quantity: float | None = None
+    refill_quantity: float | None = None
+    to_buy_quantity: float | None = None
 
 
 class PreferredProduct(BaseModel):
@@ -78,6 +89,22 @@ class PlannedMealNeed(BaseModel):
     recipe_title: str
     cook: str | None
     missing: list[str]
+
+
+class PlanPurchaseStatus(StrEnum):
+    TO_BUY = "a_acheter"
+    TO_CHECK = "a_verifier"
+
+
+class PlanPurchaseLine(BaseModel):
+    name: str
+    status: PlanPurchaseStatus
+    to_buy_quantity: float | None
+    unit: str | None
+    needed: list[str]
+    in_stock: str | None
+    for_recipes: list[str]
+    preferred_product: str | None = None
 
 
 class CookedMealLine(BaseModel):
@@ -111,6 +138,10 @@ class ShoppingContext(PantryOverview):
     notes: list[str]
     guidance: list[str]
     upcoming_plan: list[PlannedMealNeed]
+    to_buy_for_plan: list[PlanPurchaseLine]
+    skipped_planned_meals: list[str]
+    core_recipes: list[str]
+    discovery_candidates: list[str]
     cooked_this_week: list[CookedMealLine]
     most_cooked_recently: list[RecipeFrequency]
     member_tastes: list[MemberTaste]
@@ -165,6 +196,12 @@ def _restock_reason(item: StockItem) -> str:
     return "bientôt fini"
 
 
+def _refill_gap(item: StockItem) -> float | None:
+    if item.refill_quantity is None:
+        return None
+    return max(round(item.refill_quantity - max(item.quantity or 0, 0), 3), 0)
+
+
 def _to_buy(item: StockItem, products: dict[str, str]) -> ToBuyItem:
     return ToBuyItem(
         name=item.name,
@@ -176,6 +213,8 @@ def _to_buy(item: StockItem, products: dict[str, str]) -> ToBuyItem:
         quantity=item.quantity,
         unit=item.unit,
         min_quantity=item.min_quantity,
+        refill_quantity=item.refill_quantity,
+        to_buy_quantity=_refill_gap(item),
     )
 
 
@@ -236,6 +275,89 @@ def _plan_needs(
     return needs
 
 
+def _quantity_label(quantity: float | None, unit: str | None) -> str:
+    if quantity is None:
+        return unit or "quantité libre"
+    return f"{quantity:g} {unit}" if unit else f"{quantity:g}"
+
+
+class _PlanNeed(BaseModel):
+    name: str
+    stock_item: StockItem | None
+    amounts: list[tuple[float | None, str | None]] = []
+    recipes: list[str] = []
+
+
+def _collect_plan_needs(
+    plan: list[PlannedMeal],
+    recipes: dict[str, Recipe],
+    stock: list[StockItem],
+) -> list[_PlanNeed]:
+    needs: dict[str, _PlanNeed] = {}
+    for meal in plan:
+        recipe = recipes.get(str(meal.recipe_id))
+        if recipe is None:
+            continue
+        for ingredient in recipe.ingredients:
+            if ingredient.optional:
+                continue
+            item = find_stock_item(ingredient.name, stock)
+            key = item.key if item else normalize_name(ingredient.name)
+            need = needs.setdefault(key, _PlanNeed(name=item.name if item else ingredient.name, stock_item=item))
+            need.amounts.append((ingredient.quantity, normalize_unit(ingredient.unit)))
+            if recipe.title not in need.recipes:
+                need.recipes.append(recipe.title)
+    return list(needs.values())
+
+
+def _purchase_line(need: _PlanNeed, products: dict[str, str]) -> PlanPurchaseLine | None:
+    item = need.stock_item
+    if item is not None and not item.is_tracked:
+        return None
+    unit = item.unit if item is not None else next((unit for quantity, unit in need.amounts if quantity), None)
+    converted = [convert(quantity, amount_unit, unit) for quantity, amount_unit in need.amounts if quantity]
+    unconvertible = None in converted
+    total = sum(value for value in converted if value is not None)
+    have = item.quantity if item is not None and item.quantity is not None else 0.0
+    shortfall = total - have
+    if not unconvertible and item is not None and shortfall <= 0:
+        return None
+    return PlanPurchaseLine(
+        name=need.name,
+        status=PlanPurchaseStatus.TO_CHECK if unconvertible else PlanPurchaseStatus.TO_BUY,
+        to_buy_quantity=round(shortfall, 2) if shortfall > 0 else None,
+        unit=unit,
+        needed=[_quantity_label(quantity, amount_unit) for quantity, amount_unit in need.amounts],
+        in_stock=_quantity_label(item.quantity, item.unit) if item is not None else None,
+        for_recipes=need.recipes,
+        preferred_product=products.get(normalize_name(need.name)),
+    )
+
+
+def build_plan_purchases(
+    plan: list[PlannedMeal],
+    recipes: list[Recipe],
+    stock: list[StockItem],
+    trips: list[ShoppingTrip],
+) -> list[PlanPurchaseLine]:
+    products = {normalize_name(product.stock_name): product.product_name for product in preferred_products(trips)}
+    needs = _collect_plan_needs(plan, {str(recipe.id): recipe for recipe in recipes}, stock)
+    lines = [line for line in (_purchase_line(need, products) for need in needs) if line is not None]
+    return sorted(lines, key=lambda line: (line.status, line.name.lower()))
+
+
+def skipped_planned_meals(past_plan: list[PlannedMeal], logs: list[CookLog], recipes: list[Recipe]) -> list[str]:
+    titles = {str(recipe.id): recipe.title for recipe in recipes}
+    cooked = {(log.recipe_id, log.cooked_on) for log in logs}
+    skipped = [
+        titles[str(meal.recipe_id)]
+        for meal in past_plan
+        if str(meal.recipe_id) in titles
+        and not any((meal.recipe_id, meal.planned_on + timedelta(days=shift)) in cooked for shift in (-1, 0, 1))
+    ]
+    return sorted(set(skipped))
+
+
 def _member_tastes(members: list[str], recipes: list[Recipe]) -> list[MemberTaste]:
     return [
         MemberTaste(
@@ -268,6 +390,7 @@ def build_shopping_context(
     recipes: list[Recipe],
     recent_logs: list[CookLog],
     plan: list[PlannedMeal],
+    past_plan: list[PlannedMeal],
     trips: list[ShoppingTrip],
     notes: list[HouseholdNote],
     today: date,
@@ -280,6 +403,12 @@ def build_shopping_context(
         notes=[note.text for note in notes],
         guidance=SHOPPING_GUIDANCE,
         upcoming_plan=_plan_needs(plan, {str(recipe.id): recipe for recipe in recipes}, stock, today),
+        to_buy_for_plan=build_plan_purchases(plan, recipes, stock, trips),
+        skipped_planned_meals=skipped_planned_meals(past_plan, recent_logs, recipes),
+        core_recipes=sorted(recipe.title for recipe in recipes if is_core_recipe(recipe, recent_logs)),
+        discovery_candidates=sorted(
+            recipe.title for recipe in recipes if not is_core_recipe(recipe, recent_logs) and not recipe.dislikes
+        ),
         cooked_this_week=[
             CookedMealLine(cooked_on=log.cooked_on, recipe_title=log.recipe_title, cooked_by=log.cooked_by)
             for log in sorted(recent_logs, key=lambda current: current.cooked_on)

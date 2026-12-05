@@ -113,6 +113,44 @@ class TestSuggestions:
         assert titles.index(beef.title) < titles.index(omelette.title)
         assert any("Utilise vite" in reason for reason in suggestions[0].reasons)
 
+    async def test_core_recipe_outranks_unknown_recipe_that_fits_stock(self) -> None:
+        # Given
+        container = build_container()
+        for name in ("haricots rouges", "riz basmati", "oignons", "maïs"):
+            await _stock(container, name, 1, "kg")
+        await container.recipe_service.create(
+            recipe_content(
+                "Chili", [(name, 100, "g") for name in ("haricots rouges", "riz basmati", "oignons", "maïs")]
+            ),
+            [],
+            RecipeSource.SEED,
+        )
+        lasagnes = await container.recipe_service.create(
+            recipe_content(
+                "Lasagnes", [(name, 100, "g") for name in ("viande hachée", "riz basmati", "oignons", "maïs")]
+            ),
+            ["Alex"],
+            RecipeSource.SEED,
+        )
+        pates = await container.recipe_service.create(
+            recipe_content(
+                "Pâtes au beurre", [(name, 100, "g") for name in ("pâtes", "riz basmati", "oignons", "maïs")]
+            ),
+            [],
+            RecipeSource.SEED,
+        )
+        for days_ago in (10, 20):
+            await container.cooking_service.cook(pates.id, "Sam", None, TODAY - timedelta(days=days_ago))
+
+        # When
+        suggestions = await container.suggestion_service.suggest(SuggestionCriteria(today=TODAY))
+        context = await container.shopping_service.context(TODAY)
+
+        # Then
+        assert [suggestion.recipe.title for suggestion in suggestions][-1] == "Chili"
+        assert context.core_recipes == [lasagnes.title, pates.title]
+        assert context.discovery_candidates == ["Chili"]
+
     async def test_filters_quick_member_and_desserts(self) -> None:
         # Given
         container = build_container()

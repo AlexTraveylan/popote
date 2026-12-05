@@ -37,18 +37,23 @@ Claude Desktop (connecteur local via `mcp-remote`) dans `claude_desktop_config.j
 | `update_recipe(recipe_id, recipe)` | Remplacer le contenu |
 | `record_shopping_trip(store, items, shopped_on?, channel?, total?, notes?)` | Historique + réassort automatique du stock |
 | `get_purchase_history(query?, limit?)` | Produits achetés (ex. « pain de mie ») |
-| `update_stock_item(name, quantity?, unit?, running_low?, expires_on?, kind?, category?, channel?, min_quantity?)` | Mettre à jour ou créer un article ; `kind`/`category`/`channel` vides = inchangés (ou défauts `autre`, circuit déduit de `kind` à la création) ; seul `ingredient` garde une quantité, sans quantité un article est rangé en `basique` (`StockItem.follow_kind_tracking`) ; `min_quantity` = stock minimum (cuisine), en dessous l'article est « sous le minimum » dans la liste à racheter |
+| `update_stock_item(name, quantity?, unit?, running_low?, expires_on?, kind?, category?, channel?, min_quantity?, refill_quantity?)` | Mettre à jour ou créer un article ; `kind`/`category`/`channel` vides = inchangés (ou défauts `autre`, circuit déduit de `kind` à la création) ; seul `ingredient` garde une quantité, sans quantité un article est rangé en `basique` (`StockItem.follow_kind_tracking`) ; `min_quantity` = stock minimum (cuisine), en dessous l'article est « sous le minimum » dans la liste à racheter ; `refill_quantity` = quantité à avoir après les courses (`to_buy_quantity` dans `to_buy_*`) |
 | `add_household_note(text, author?)` | Mémoriser une préférence |
 | `get_cooking_history(days?)` | Repas réellement cuisinés |
-| `plan_meal(...)`, `list_planned_meals(days?)` | Planning (le front ne l'affiche plus) |
+| `plan_meal(planned_on, slot, recipe_id, cook?)`, `list_planned_meals(days?)`, `unplan_meal(meal_id)` | Planning de la semaine : les repas prévus alimentent `to_buy_for_plan` (le front ne l'affiche pas) |
 
 Mode d'emploi côté utilisateur et skills Claude : [../../docs/utiliser-avec-claude.md](../../docs/utiliser-avec-claude.md).
 
 ## Parcours « faire les courses »
 
 1. `get_shopping_context` → manques par circuit, repas prévus et leurs manques, habitudes réelles, notes, produits préférés.
+   Courses de la semaine : choisir les repas (notes du foyer pour les repas pris à la maison, `member_tastes`,
+   `most_cooked_recently`, éviter `skipped_planned_meals`), les `plan_meal`, puis relire le contexte :
+   `to_buy_for_plan` donne les quantités à acheter.
 2. Remplir le panier du drive avec `to_buy_drive` + manques des repas prévus, en privilégiant `preferred_products`.
    Ne jamais ajouter `to_buy_fresh_market` (fruits frais, marché) ni `to_buy_other` (autre fournisseur).
 3. Après validation du panier par l'utilisateur : `record_shopping_trip` avec, pour chaque ligne,
    `product_name` (libellé exact du magasin), `stock_name` (nom générique), `kind`, `category`, `packs`,
-   `pack_quantity` + `pack_unit` quand c'est mesurable, `unit_price`, `expires_on` si connu.
+   `pack_quantity` + `pack_unit` quand c'est mesurable, `unit_price`, `expires_on` si connu. Article du stock en
+   tranches / pièces : `pack_quantity` dans cette unité (libellé ou fiche produit) ; sinon le service lit « N tranches »
+   / « N pièces » dans `product_name` (`units.py:count_in_label`).

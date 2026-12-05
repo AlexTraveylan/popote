@@ -206,7 +206,11 @@ def build_mcp_server(container_provider: Callable[[], Container]) -> MCPServer:
         return await container_provider().recipe_service.replace_content(recipe_id, recipe)
 
     @server.tool(
-        description="Enregistre des courses : historique des produits achetés et remise à jour automatique du stock."
+        description=(
+            "Enregistre des courses : historique des produits achetés et remise à jour automatique du stock. "
+            "Pour un article du stock compté en tranches ou en pièces, pack_quantity + pack_unit dans cette unité "
+            "(nombre de tranches du paquet, lu sur le libellé ou la fiche produit)."
+        )
     )
     async def record_shopping_trip(
         store: str,
@@ -242,7 +246,8 @@ def build_mcp_server(container_provider: Callable[[], Container]) -> MCPServer:
             "en basique, et les autres familles ne suivent que running_low (ignoré en cuisine : « il n'y a plus de X » "
             "= quantity=0). min_quantity (même unité que la "
             "quantité, Cuisine seulement) : stock minimum à garder, en dessous l'article passe à racheter "
-            "(ex. œufs mangés aussi au petit-déj)."
+            "(ex. œufs mangés aussi au petit-déj). refill_quantity (même unité, Cuisine seulement) : quantité à avoir "
+            "après les courses ; to_buy_drive donne alors to_buy_quantity = refill_quantity - quantity (ex. œufs : 30)."
         )
     )
     async def update_stock_item(
@@ -255,6 +260,7 @@ def build_mcp_server(container_provider: Callable[[], Container]) -> MCPServer:
         category: StockCategory | None = None,
         channel: ShoppingChannel | None = None,
         min_quantity: float | None = None,
+        refill_quantity: float | None = None,
     ) -> StockItem:
         service = container_provider().stock_service
         existing = await service.find_by_name(name)
@@ -270,6 +276,7 @@ def build_mcp_server(container_provider: Callable[[], Container]) -> MCPServer:
                     expires_on=expires_on,
                     running_low=running_low or False,
                     min_quantity=min_quantity,
+                    refill_quantity=refill_quantity,
                 ),
             )
         patch = StockItemPatch(
@@ -281,6 +288,7 @@ def build_mcp_server(container_provider: Callable[[], Container]) -> MCPServer:
             running_low=running_low,
             expires_on=expires_on,
             min_quantity=min_quantity,
+            refill_quantity=refill_quantity,
         )
         return await service.update(existing.id, patch)
 
@@ -300,6 +308,11 @@ def build_mcp_server(container_provider: Callable[[], Container]) -> MCPServer:
         cook: str | None = None,
     ) -> PlannedMeal:
         return await container_provider().planning_service.plan(planned_on, slot, recipe_id, cook)
+
+    @server.tool(description="Retire un repas prévu (id donné par list_planned_meals ou plan_meal).")
+    async def unplan_meal(meal_id: UUID) -> str:
+        await container_provider().planning_service.remove(meal_id)
+        return "Repas retiré du planning."
 
     @server.tool(description="Repas prévus à partir d'aujourd'hui.")
     async def list_planned_meals(days: int = 7) -> list[PlannedMeal]:
