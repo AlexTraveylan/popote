@@ -37,6 +37,12 @@ l'historique des conversations qui l'ont construit. Détail technique : [../back
 - Un aliment qui sert **dans une recette** va en cuisine, même s'il sert aussi au petit-déj (œufs, bacon, pain de
   mie) : un seul compteur, décompté par « J'ai cuisiné » et à la main (−) pour le petit-déj. Petit-déj et goûters ne
   garde que ce qui ne sert jamais en recette (céréales, compotes, biscuits).
+- **Nouvel article** : le champ Nom propose les noms déjà connus (stock et recettes) ; « ✨ Remplir le reste avec
+  ChatGPT » corrige le nom (reprend un nom connu si c'est le même produit, sans fusionner deux produits différents)
+  et choisit famille, rayon, circuit et unité. On relit avant d'enregistrer.
+- Les noms sont comparés sans casse, accents, pluriel ni petits mots (« Aubergines » = « aubergine ») ; une faute
+  de frappe n'est pas rattrapée, d'où les suggestions et ChatGPT. Quand ChatGPT écrit une recette, il reprend les
+  noms d'ingrédients déjà connus.
 - **Minimum à garder** (cuisine, facultatif) : en dessous, l'article passe tout seul « à racheter » (« sous le
   minimum »), sans attendre qu'il soit épuisé. Utile pour ce qu'on mange aussi hors recettes.
 - **Remplir jusqu'à** (cuisine, facultatif) : la quantité à avoir après les courses (ex. 30 œufs). Quand l'article

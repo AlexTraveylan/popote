@@ -2,14 +2,16 @@ from datetime import date
 from uuid import UUID
 
 from src.domain.constants import DEFAULT_RECIPE_REQUEST, EXPIRING_SOON_DAYS
-from src.domain.entities import Recipe, RecipeContent, Season, StockKind
+from src.domain.entities import Recipe, RecipeContent, Season, StockItem, StockKind
 from src.domain.errors import NotFoundError
 from src.domain.household import Household
+from src.domain.names import normalize_name
 from src.domain.ports import (
     GenerationContext,
     HouseholdNoteRepository,
     RecipeGenerator,
     RecipeRepository,
+    StockItemDraft,
     StockRepository,
 )
 from src.domain.seasons import season_of
@@ -27,6 +29,11 @@ def _member_tastes(members: list[str], recipes: list[Recipe]) -> list[str]:
         if disliked:
             lines.append(f"{member} n'aime pas : {', '.join(disliked)}")
     return lines
+
+
+def _known_ingredients(stock: list[StockItem], recipes: list[Recipe]) -> list[str]:
+    names = [item.name for item in stock] + [ingredient.name for recipe in recipes for ingredient in recipe.ingredients]
+    return sorted({normalize_name(name): name for name in names}.values(), key=str.lower)
 
 
 class RecipeStudio:
@@ -53,7 +60,8 @@ class RecipeStudio:
         season: Season | None = None,
         stock_only: bool = False,
     ) -> GenerationContext:
-        stock = [item for item in await self._stock.list_all() if item.kind in _COOKING_KINDS and item.is_available]
+        everything = await self._stock.list_all()
+        stock = [item for item in everything if item.kind in _COOKING_KINDS and item.is_available]
         recipes = await self._recipes.list_all()
         return GenerationContext(
             members=self._household.members,
@@ -69,6 +77,10 @@ class RecipeStudio:
             existing_titles=[recipe.title for recipe in recipes],
             stock_only=stock_only and use_stock,
             explore=not use_stock,
+            known_ingredients=_known_ingredients(
+                [item for item in everything if item.kind is not StockKind.HOUSEHOLD],
+                recipes,
+            ),
         )
 
     async def draft_new(
@@ -83,6 +95,10 @@ class RecipeStudio:
     ) -> RecipeContent:
         context = await self._context(member, quick, use_stock, today, season, stock_only)
         return await self._generator.create(request.strip() or DEFAULT_RECIPE_REQUEST, context)
+
+    async def draft_stock_item(self, name: str) -> StockItemDraft:
+        known = _known_ingredients(await self._stock.list_all(), await self._recipes.list_all())
+        return await self._generator.describe_stock_item(name.strip(), known)
 
     async def draft_rework(
         self,

@@ -14,6 +14,7 @@ import {
   type Season,
   ShoppingTrip,
   StockItem,
+  StockItemDraft,
   type StockCategory,
   type ShoppingChannel,
   type StockKind,
@@ -165,6 +166,7 @@ export const api = {
   deleteRecipe: (id: string) => empty("DELETE", `/recipes/${id}`),
   availability: (id: string, on: string) =>
     decoded(RecipeAvailability, "GET", `/recipes/${id}/availability`, { query: { on } }),
+  draftStockItem: (name: string) => decoded(StockItemDraft, "POST", "/stock/drafts", { body: { name } }),
   draftRecipe: (draft: DraftRequest) =>
     decoded(RecipeContent, "POST", "/recipes/drafts", {
       body: {

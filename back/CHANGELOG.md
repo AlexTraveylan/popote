@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.11.0 — 2026-12-10
+
+- `POST /api/stock/drafts` : ChatGPT propose nom, famille, rayon, circuit et unité d'un nouvel article
+  (`RecipeGenerator.describe_stock_item`, `StockItemDraft`), en reprenant un nom connu si c'est le même produit.
+- Génération de recettes : `GenerationContext.known_ingredients` (noms du stock et des recettes) à réutiliser tels quels.
+
 ## 0.10.0 — 2026-12-05
 
 - Stock : `refill_quantity` (« remplir jusqu'à », cuisine) ; la liste à racheter donne `to_buy_quantity`

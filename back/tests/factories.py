@@ -9,9 +9,17 @@ from src.adapters.driven.repositories import (
     InMemoryStockRepository,
 )
 from src.container import Container
-from src.domain.entities import RecipeContent, RecipeIngredient, RecipeTag, Season
+from src.domain.entities import (
+    RecipeContent,
+    RecipeIngredient,
+    RecipeTag,
+    Season,
+    ShoppingChannel,
+    StockCategory,
+    StockKind,
+)
 from src.domain.household import Household
-from src.domain.ports import GenerationContext, RecipeGenerator
+from src.domain.ports import GenerationContext, RecipeGenerator, StockItemDraft
 
 MEMBERS = ["Alex", "Sam"]
 
@@ -20,6 +28,7 @@ class FakeRecipeGenerator(RecipeGenerator):
     def __init__(self) -> None:
         self.contexts: list[GenerationContext] = []
         self.requests: list[str] = []
+        self.known_ingredients: list[str] = []
 
     @override
     async def create(self, request: str, context: GenerationContext) -> RecipeContent:
@@ -45,6 +54,18 @@ class FakeRecipeGenerator(RecipeGenerator):
         self.contexts.append(context)
         self.requests.append(instruction)
         return recipe.model_copy(update={"title": f"{recipe.title} ({instruction})"})
+
+    @override
+    async def describe_stock_item(self, name: str, known_ingredients: list[str]) -> StockItemDraft:
+        self.requests.append(name)
+        self.known_ingredients = known_ingredients
+        return StockItemDraft(
+            name=name.lower(),
+            kind=StockKind.INGREDIENT,
+            category=StockCategory.FRUITS_LEGUMES,
+            channel=ShoppingChannel.DRIVE,
+            unit="piece",
+        )
 
 
 def build_container(generator: RecipeGenerator | None = None) -> Container:

@@ -2,7 +2,7 @@ from abc import ABC, abstractmethod
 
 from pydantic import BaseModel, Field
 
-from src.domain.entities import RecipeContent, Season
+from src.domain.entities import RecipeContent, Season, ShoppingChannel, StockCategory, StockKind
 
 
 class GenerationContext(BaseModel):
@@ -17,6 +17,15 @@ class GenerationContext(BaseModel):
     stock_only: bool = False
     explore: bool = False
     existing_titles: list[str] = Field(default_factory=list)
+    known_ingredients: list[str] = Field(default_factory=list)
+
+
+class StockItemDraft(BaseModel):
+    name: str
+    kind: StockKind
+    category: StockCategory
+    channel: ShoppingChannel
+    unit: str | None
 
 
 class RecipeGenerator(ABC):
@@ -31,4 +40,8 @@ class RecipeGenerator(ABC):
         instruction: str,
         context: GenerationContext,
     ) -> RecipeContent:
+        pass
+
+    @abstractmethod
+    async def describe_stock_item(self, name: str, known_ingredients: list[str]) -> StockItemDraft:
         pass

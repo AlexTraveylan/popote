@@ -21,6 +21,7 @@ from src.domain.entities import (
     StockItem,
     StockKind,
 )
+from src.domain.ports import StockItemDraft
 from src.domain.shopping import PantryOverview, ShoppingContext, week_start
 from src.domain.suggestions import Suggestion, SuggestionCriteria
 from src.use_cases.recipe_service import PreferenceOutcome
@@ -39,6 +40,7 @@ from .schemas import (
     RecipePreferenceRequest,
     ReworkDraftRequest,
     RunningLowRequest,
+    StockDraftRequest,
 )
 
 router = APIRouter(prefix="/api")
@@ -69,6 +71,11 @@ async def stock_overview(container: ContainerDep, day: DayDep) -> PantryOverview
 @router.post("/stock", status_code=status.HTTP_201_CREATED)
 async def add_stock_item(container: ContainerDep, body: NewStockItem) -> StockItem:
     return await container.stock_service.add(body)
+
+
+@router.post("/stock/drafts")
+async def draft_stock_item(container: ContainerDep, body: StockDraftRequest) -> StockItemDraft:
+    return await container.recipe_studio.draft_stock_item(body.name)
 
 
 @router.patch("/stock/{item_id}")

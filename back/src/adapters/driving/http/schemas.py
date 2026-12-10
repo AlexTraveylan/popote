@@ -39,6 +39,10 @@ class NewRecipeDraftRequest(BaseModel):
     season: Season | None = None
 
 
+class StockDraftRequest(BaseModel):
+    name: str = Field(min_length=2)
+
+
 class ReworkDraftRequest(BaseModel):
     instruction: str = Field(min_length=3)
     member: str | None = None

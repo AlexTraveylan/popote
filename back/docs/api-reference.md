@@ -10,6 +10,7 @@ Routes dans `src/adapters/driving/http/routes.py`. OpenAPI interactif : `http://
 | GET | `/api/stock` | Tout le stock |
 | GET | `/api/stock/overview?on=` | À racheter par circuit, à finir vite, en stock |
 | POST | `/api/stock` | Ajouter un article (`NewStockItem`) |
+| POST | `/api/stock/drafts` | ChatGPT propose `{name, kind, category, channel, unit}` pour un nouvel article `{name}` (rien n'est enregistré) |
 | PATCH | `/api/stock/{id}` | Modifier (`StockItemPatch`, `clear_quantity`, `clear_expiry`) |
 | PUT | `/api/stock/{id}/running-low` | Case « bientôt plus » |
 | DELETE | `/api/stock/{id}` | Retirer |

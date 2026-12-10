@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.11.0 — 2026-12-10
+
+- Stock, nouvel article : « ✨ Remplir le reste avec ChatGPT » à partir du nom ; le champ Nom propose les noms déjà
+  connus (stock et ingrédients des recettes).
+
 ## 0.10.0 — 2026-12-10
 
 - Aujourd'hui : recherche « Contient… » (titre et ingrédients), choix Plats / Desserts ; les tags (poisson,

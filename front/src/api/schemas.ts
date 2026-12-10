@@ -78,6 +78,15 @@ export const RecipeIngredient = Schema.Struct({
 })
 export type RecipeIngredient = typeof RecipeIngredient.Type
 
+export const StockItemDraft = Schema.Struct({
+  name: Schema.String,
+  kind: StockKind,
+  category: StockCategory,
+  channel: ShoppingChannel,
+  unit: Nullable(Schema.String),
+})
+export type StockItemDraft = typeof StockItemDraft.Type
+
 export const RecipeContent = Schema.Struct({
   title: Schema.String,
   summary: Schema.String,

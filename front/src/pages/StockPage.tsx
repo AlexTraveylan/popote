@@ -1,7 +1,7 @@
 import { type FormEvent, useMemo, useState } from "react"
 
 import { api, type NewStockItem, type StockPatch } from "../api/client"
-import { blockingError, useApiMutation, useStock } from "../api/hooks"
+import { blockingError, useApiMutation, useRecipes, useStock } from "../api/hooks"
 import type { ShoppingChannel, StockCategory, StockItem, StockKind } from "../api/schemas"
 import { Sheet } from "../components/Sheet"
 import { SwipeToDelete } from "../components/SwipeToDelete"
@@ -165,12 +165,35 @@ function StockItemSheet({
   kind: StockKind
   onClose: () => void
 }) {
-  const { notify } = useApp()
+  const { notify, generationEnabled } = useApp()
+  const stock = useStock()
+  const recipes = useRecipes()
   const [draft, setDraft] = useState<Draft>(draftFrom(item, kind))
   const [confirmDelete, setConfirmDelete] = useState(false)
   const set = (change: Partial<Draft>) => setDraft((current) => ({ ...current, ...change }))
   const counted = tracksQuantity(draft.kind)
   const shelves = categoryOptions(draft.kind, draft.category)
+  const knownNames = useMemo(() => {
+    const names = [
+      ...(stock.data ?? []).map((current) => current.name),
+      ...(recipes.data ?? []).flatMap((recipe) => recipe.ingredients.map((ingredient) => ingredient.name)),
+    ]
+    return [...new Map(names.map((name) => [searchKey(name), name])).values()].sort((a, b) =>
+      a.localeCompare(b),
+    )
+  }, [stock.data, recipes.data])
+  const fill = useApiMutation((name: string) => api.draftStockItem(name))
+  const fillWithChatGpt = () =>
+    fill.mutate(draft.name.trim(), {
+      onSuccess: (proposal) =>
+        set({
+          name: proposal.name,
+          kind: proposal.kind,
+          category: proposal.category,
+          channel: proposal.channel,
+          unit: proposal.unit ?? "",
+        }),
+    })
 
   const save = useApiMutation((value: Draft) => {
     const counted = tracksQuantity(value.kind)
@@ -231,10 +254,28 @@ function StockItemSheet({
             id="stock-name"
             required
             placeholder="Ex. levure boulangère"
+            list="known-ingredients"
+            autoComplete="off"
             value={draft.name}
             onChange={(event) => set({ name: event.target.value })}
           />
+          <datalist id="known-ingredients">
+            {knownNames.map((name) => (
+              <option key={name} value={name} />
+            ))}
+          </datalist>
         </label>
+        {item === null && generationEnabled && (
+          <button
+            type="button"
+            className="button magic"
+            disabled={fill.isPending || draft.name.trim().length < 2}
+            onClick={fillWithChatGpt}
+          >
+            {fill.isPending ? "ChatGPT réfléchit…" : "✨ Remplir le reste avec ChatGPT"}
+          </button>
+        )}
+        <ErrorNote error={fill.error} />
         <div className="field-row">
           <label className="field">
             <span>Famille</span>

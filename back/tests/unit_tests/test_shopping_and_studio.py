@@ -314,6 +314,38 @@ class TestRecipeStudio:
         assert context.available_ingredients == []
         assert context.expiring_ingredients == []
 
+    async def test_stock_item_draft_gets_known_names_from_stock_and_recipes(self) -> None:
+        # Given
+        generator = FakeRecipeGenerator()
+        container = build_container(generator)
+        await container.stock_service.add(NewStockItem(name="aubergines", quantity=2, unit="piece"))
+        await container.recipe_service.create(
+            recipe_content("Moussaka", [("aubergine", 3, "piece"), ("bœuf haché", 400, "g")]),
+            [],
+            RecipeSource.MANUAL,
+        )
+
+        # When
+        draft = await container.recipe_studio.draft_stock_item("  Aubergin ")
+
+        # Then
+        assert generator.requests == ["Aubergin"]
+        assert generator.known_ingredients == ["aubergine", "bœuf haché"]
+        assert draft.kind is StockKind.INGREDIENT
+
+    async def test_recipe_draft_receives_known_ingredients(self) -> None:
+        # Given
+        generator = FakeRecipeGenerator()
+        container = build_container(generator)
+        await container.stock_service.add(NewStockItem(name="lessive", kind=StockKind.HOUSEHOLD))
+        await container.stock_service.add(NewStockItem(name="pommes", kind=StockKind.FRUIT))
+
+        # When
+        await container.recipe_studio.draft_new("", None, False, False, TODAY)
+
+        # Then
+        assert generator.contexts[0].known_ingredients == ["pommes"]
+
     async def test_rework_returns_draft_without_saving(self) -> None:
         # Given
         container = build_container()
