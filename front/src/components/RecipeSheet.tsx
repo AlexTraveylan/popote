@@ -43,15 +43,7 @@ const useRestoreRecipe = () => {
       .then(() => queryClient.invalidateQueries())
 }
 
-export function RecipeSheet({
-  recipe,
-  manage = false,
-  onClose,
-}: {
-  recipe: Recipe
-  manage?: boolean
-  onClose: () => void
-}) {
+export function RecipeSheet({ recipe, onClose }: { recipe: Recipe; onClose: () => void }) {
   const { member, members, day, generationEnabled, notify } = useApp()
   const [mode, setMode] = useState<Mode>("view")
   const [instruction, setInstruction] = useState("")
@@ -202,7 +194,7 @@ export function RecipeSheet({
         </ol>
       </section>
 
-      {manage && mode === "rework" && (
+      {mode === "rework" && (
         <section className="block inset">
           <h3>Retoucher avec ChatGPT</h3>
           <textarea
@@ -224,42 +216,40 @@ export function RecipeSheet({
         </section>
       )}
 
-      {manage && (
-        <div className="actions">
-          <button type="button" className="button" onClick={() => setMode("edit")}>
-            Modifier
+      <div className="actions">
+        <button type="button" className="button" onClick={() => setMode("edit")}>
+          Modifier
+        </button>
+        {generationEnabled && (
+          <button
+            type="button"
+            className="button"
+            onClick={() => setMode(mode === "rework" ? "view" : "rework")}
+          >
+            Retoucher avec ChatGPT
           </button>
-          {generationEnabled && (
-            <button
-              type="button"
-              className="button"
-              onClick={() => setMode(mode === "rework" ? "view" : "rework")}
-            >
-              Retoucher avec ChatGPT
-            </button>
-          )}
-          {confirmDelete ? (
-            <button
-              type="button"
-              className="button danger"
-              onClick={() =>
-                remove.mutate(undefined, {
-                  onSuccess: () => {
-                    notify({ message: "Recette supprimée." })
-                    onClose()
-                  },
-                })
-              }
-            >
-              Confirmer la suppression
-            </button>
-          ) : (
-            <button type="button" className="button ghost" onClick={() => setConfirmDelete(true)}>
-              Supprimer
-            </button>
-          )}
-        </div>
-      )}
+        )}
+        {confirmDelete ? (
+          <button
+            type="button"
+            className="button danger"
+            onClick={() =>
+              remove.mutate(undefined, {
+                onSuccess: () => {
+                  notify({ message: "Recette supprimée." })
+                  onClose()
+                },
+              })
+            }
+          >
+            Confirmer la suppression
+          </button>
+        ) : (
+          <button type="button" className="button ghost" onClick={() => setConfirmDelete(true)}>
+            Supprimer
+          </button>
+        )}
+      </div>
     </Sheet>
   )
 }

@@ -18,7 +18,7 @@ l'historique des conversations qui l'ont construit. Détail technique : [../back
 
 | Onglet | Ce qu'on y fait |
 |---|---|
-| **On mange quoi ?** | Compteur « N recettes possibles avec ce qu'il y a à la maison » ; liste des recettes, filtre « J'ai tout » actif par défaut (seulement les recettes dont tous les ingrédients requis sont là) ; filtres ♥ J'aime, Rapide, tags, saisons ; bouton « J'ai cuisiné ça » ; bouton « ✨ Rien ne tente ? Une autre idée avec ce qu'on a » (ChatGPT part du stock) |
+| **On mange quoi ?** | Compteur « N recettes possibles avec ce qu'il y a à la maison » ; liste des recettes, filtre « J'ai tout » actif par défaut (seulement les recettes dont tous les ingrédients requis sont là) ; recherche « Contient… » (titre et ingrédients) ; Plats / Desserts ; filtres ♥ J'aime, Rapide ; la fiche permet de modifier ou retoucher la recette avant de dire « J'ai cuisiné ça » ; bouton « ✨ Rien ne tente ? Une autre idée avec ce qu'on a » (ChatGPT part du stock) |
 | **Recettes** | Toutes les recettes, recherche, filtres (J'aime, J'aime pas, rapide, saisons, tags) ; création à la main ou avec ChatGPT en **mode exploration** (recette nouvelle pour enrichir le catalogue, sans regarder le stock) ; modifier, retoucher avec ChatGPT, supprimer |
 | **Stock** | Recherche et « À racheter » sur tout le stock, familles en onglets, case « bientôt plus », quantités avec +/− (cuisine), dates limites ; « + Nouvel article » ; glisser un article vers la gauche pour le supprimer (annulable) |
 | **Courses** | À racheter par circuit, mémoire du foyer (notes), historique des courses |
@@ -65,7 +65,7 @@ l'historique des conversations qui l'ont construit. Détail technique : [../back
 
 Classement par l'API : part d'ingrédients disponibles, ingrédients à finir vite, pénalité si cuisinée ces 6 derniers
 jours, bonus si le membre aime, bonus « rapide » quand le filtre est actif, bonus de saison et pénalité hors saison.
-Les desserts n'apparaissent qu'avec le filtre Dessert. Détail : [../back/docs/domain.md](../back/docs/domain.md).
+Les desserts n'apparaissent qu'avec « Desserts » (et seulement eux) : une recette sucrée doit avoir le tag dessert. Détail : [../back/docs/domain.md](../back/docs/domain.md).
 
 ### Saisons
 

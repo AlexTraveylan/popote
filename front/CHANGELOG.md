@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.10.0 — 2026-12-10
+
+- Aujourd'hui : recherche « Contient… » (titre et ingrédients), choix Plats / Desserts ; les tags (poisson,
+  végétarien…) et les saisons disparaissent de cet écran (la saison reste prise en compte dans le classement).
+- Fiche recette : Modifier, Retoucher avec ChatGPT et Supprimer depuis tous les écrans (plus besoin de passer par
+  Recettes pour ajuster une recette avant de la cuisiner).
+
 ## 0.9.0 — 2026-12-05
 
 - Stock : champ « Remplir jusqu'à » (cuisine) ; la liste de courses affiche la quantité à acheter.

@@ -1,16 +1,14 @@
 import { useMemo, useState } from "react"
 
 import { blockingError, useRecipes, useSuggestions } from "../api/hooks"
-import type { RecipeTag, Season } from "../api/schemas"
 import { NewRecipeSheet } from "../components/NewRecipeSheet"
 import { RecipeCard } from "../components/RecipeCard"
 import { RecipeSheet } from "../components/RecipeSheet"
 import { Chip, Empty, ErrorNote, Loading } from "../components/ui"
 import { useCookToday } from "../components/useCookToday"
-import { seasonLabel, SEASONS, TAG_LABELS } from "../lib/labels"
+import { searchKey } from "../lib/search"
 import { useApp } from "../state/AppContext"
 
-const FOCUS_TAGS: RecipeTag[] = ["poisson", "vegetarien", "peruvien", "mijote", "dessert"]
 const ALL_RECIPES = 100
 
 const cookableLabel = (count: number): string => {
@@ -24,21 +22,33 @@ export function TodayPage() {
   const [complete, setComplete] = useState(true)
   const [quick, setQuick] = useState(false)
   const [liked, setLiked] = useState(false)
-  const [tag, setTag] = useState<RecipeTag | null>(null)
-  const [season, setSeason] = useState<Season | null>(null)
+  const [dessert, setDessert] = useState(false)
+  const [query, setQuery] = useState("")
   const [openedId, setOpenedId] = useState<string | null>(null)
   const [inventing, setInventing] = useState(false)
   const { cook, pending } = useCookToday()
 
   const everything = useSuggestions({ on: day, member, limit: ALL_RECIPES })
-  const filtered = useSuggestions({ on: day, member, quick, liked, tag, season, limit: ALL_RECIPES })
+  const filtered = useSuggestions({
+    on: day,
+    member,
+    quick,
+    liked,
+    tag: dessert ? "dessert" : null,
+    limit: ALL_RECIPES,
+  })
   const recipes = useRecipes()
 
   const cookableCount = everything.data?.filter((suggestion) => suggestion.availability.cookable).length
-  const visible = useMemo(
-    () => (filtered.data ?? []).filter((suggestion) => !complete || suggestion.availability.cookable),
-    [filtered.data, complete],
-  )
+  const visible = useMemo(() => {
+    const needle = searchKey(query)
+    return (filtered.data ?? []).filter(
+      ({ recipe, availability }) =>
+        (!complete || availability.cookable) &&
+        (!needle ||
+          searchKey(`${recipe.title} ${recipe.ingredients.map((i) => i.name).join(" ")}`).includes(needle)),
+    )
+  }, [filtered.data, complete, query])
   const opened = recipes.data?.find((recipe) => recipe.id === openedId)
 
   return (
@@ -62,7 +72,22 @@ export function TodayPage() {
         ✨ Rien ne tente ? Une autre idée avec ce qu'on a
       </button>
 
+      <input
+        id="today-search"
+        className="search"
+        type="search"
+        placeholder="Contient… (poulet, courgette, crème)"
+        value={query}
+        onChange={(event) => setQuery(event.target.value)}
+      />
+
       <div className="chips scroll-x">
+        <Chip active={!dessert} onClick={() => setDessert(false)}>
+          Plats
+        </Chip>
+        <Chip active={dessert} onClick={() => setDessert(true)}>
+          Desserts
+        </Chip>
         <Chip active={complete} onClick={() => setComplete(!complete)}>
           J'ai tout
         </Chip>
@@ -72,26 +97,6 @@ export function TodayPage() {
         <Chip active={quick} onClick={() => setQuick(!quick)}>
           Rapide
         </Chip>
-        {FOCUS_TAGS.map((current) => (
-          <Chip
-            key={current}
-            active={tag === current}
-            onClick={() => setTag(tag === current ? null : current)}
-          >
-            {TAG_LABELS[current]}
-          </Chip>
-        ))}
-      </div>
-      <div className="chips scroll-x">
-        {SEASONS.map((current) => (
-          <Chip
-            key={current}
-            active={season === current}
-            onClick={() => setSeason(season === current ? null : current)}
-          >
-            {seasonLabel(current)}
-          </Chip>
-        ))}
       </div>
 
       <ErrorNote error={blockingError(filtered) ?? blockingError(everything)} />

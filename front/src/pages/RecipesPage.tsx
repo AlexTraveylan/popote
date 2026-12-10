@@ -108,7 +108,7 @@ export function RecipesPage() {
         ))}
       </div>
 
-      {opened && <RecipeSheet key={opened.id} recipe={opened} manage onClose={() => setOpenedId(null)} />}
+      {opened && <RecipeSheet key={opened.id} recipe={opened} onClose={() => setOpenedId(null)} />}
       {creating && <NewRecipeSheet onClose={() => setCreating(false)} />}
     </div>
   )
