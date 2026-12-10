@@ -43,7 +43,7 @@ _STOCK_INSTRUCTIONS: Final = """Tu ranges un nouvel article dans le stock d'un f
   4. petit_dej_gouter : ce qui ne sert jamais en recette (céréales, biscuits, compotes, confiture).
 - category : le rayon du magasin.
 - channel : marche pour les fruits frais, drive sinon (autre seulement si le foyer l'achète ailleurs).
-- unit : pour kind=ingredient, l'unité de comptage naturelle (piece, g, kg, ml, cl, l, tranche, botte), sinon null."""
+- unit : pour kind=ingredient, l'unité de comptage naturelle parmi piece, g, kg, ml, cl, l, tranche ; sinon null."""
 
 
 class _GeneratedIngredient(BaseModel):

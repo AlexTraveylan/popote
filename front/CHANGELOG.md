@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.12.0 — 2026-12-10
+
+- Stock : l'unité se choisit dans une liste (pièce, g, kg, ml, cl, l, tranche) ; pièce par défaut.
+
 ## 0.11.1 — 2026-12-10
 
 - Aide de la famille Basiques : « même s'il sert en recette » (farine, sucre, miel…).

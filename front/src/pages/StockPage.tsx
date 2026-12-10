@@ -18,6 +18,8 @@ import {
   KIND_LABELS,
   STOCK_KINDS,
   tracksQuantity,
+  UNIT_LABELS,
+  unitOptions,
 } from "../lib/labels"
 import { searchKey } from "../lib/search"
 import { useApp } from "../state/AppContext"
@@ -142,7 +144,7 @@ const draftFrom = (item: StockItem | null, kind: StockKind): Draft => ({
   category: item?.category ?? DEFAULT_CATEGORY[kind],
   channel: item?.channel ?? (kind === "fruit" ? "marche" : "drive"),
   quantity: item?.quantity === null || item?.quantity === undefined ? "" : String(item.quantity),
-  unit: item?.unit ?? "",
+  unit: item?.unit ?? "piece",
   expiresOn: item?.expires_on ?? "",
   minQuantity:
     item?.min_quantity === null || item?.min_quantity === undefined ? "" : String(item.min_quantity),
@@ -191,7 +193,7 @@ function StockItemSheet({
           kind: proposal.kind,
           category: proposal.category,
           channel: proposal.channel,
-          unit: proposal.unit ?? "",
+          unit: proposal.unit ?? "piece",
         }),
     })
 
@@ -351,12 +353,17 @@ function StockItemSheet({
               </label>
               <label className="field">
                 <span>Unité</span>
-                <input
+                <select
                   id="stock-unit"
-                  placeholder="g, kg, cl, piece…"
                   value={draft.unit}
                   onChange={(event) => set({ unit: event.target.value })}
-                />
+                >
+                  {unitOptions(draft.unit).map((unit) => (
+                    <option key={unit} value={unit}>
+                      {UNIT_LABELS[unit] ?? unit}
+                    </option>
+                  ))}
+                </select>
               </label>
             </div>
             <label className="field">

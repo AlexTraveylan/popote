@@ -125,6 +125,19 @@ export const categoryAfterKindChange = (
     ? current
     : DEFAULT_CATEGORY[nextKind]
 
+export const UNIT_LABELS: Record<string, string> = {
+  piece: "pièce",
+  g: "g",
+  kg: "kg",
+  ml: "ml",
+  cl: "cl",
+  l: "l",
+  tranche: "tranche",
+}
+
+export const unitOptions = (current: string): string[] =>
+  current === "" || current in UNIT_LABELS ? Object.keys(UNIT_LABELS) : [...Object.keys(UNIT_LABELS), current]
+
 export const tracksQuantity = (kind: StockKind): boolean => kind === "ingredient"
 
 export const formatQuantity = (quantity: number | null, unit: string | null): string => {

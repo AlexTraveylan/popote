@@ -1,7 +1,13 @@
 import { describe, expect, it } from "vitest"
 
 import { addDays, daysBetween, expiryLabel, relativeDay, seasonOf } from "./dates"
-import { categoryAfterKindChange, categoryOptions, formatQuantity, seasonsSummary } from "./labels"
+import {
+  categoryAfterKindChange,
+  categoryOptions,
+  formatQuantity,
+  seasonsSummary,
+  unitOptions,
+} from "./labels"
 import { resolveMember } from "./member"
 import { blockingError, CACHE_MAX_AGE_MS, isFresh } from "./queries"
 import { searchKey } from "./search"
@@ -79,5 +85,12 @@ describe("member", () => {
 describe("search", () => {
   it("ignores accents and ligatures", () => {
     expect(searchKey("Bœuf à la CRÈME")).toBe("boeuf a la creme")
+  })
+})
+
+describe("unitOptions", () => {
+  it("keeps an unknown current unit selectable", () => {
+    expect(unitOptions("botte")).toContain("botte")
+    expect(unitOptions("g")).not.toContain("botte")
   })
 })

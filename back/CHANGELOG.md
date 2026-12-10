@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.11.2 — 2026-12-10
+
+- `describe_stock_item` : unité limitée à la liste du formulaire (piece, g, kg, ml, cl, l, tranche).
+
 ## 0.11.1 — 2026-12-10
 
 - `describe_stock_item` : les produits de placard et condiments (sucre, farine, miel, épices…) vont en `basique`
