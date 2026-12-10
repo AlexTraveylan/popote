@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.11.1 — 2026-12-10
+
+- Aide de la famille Basiques : « même s'il sert en recette » (farine, sucre, miel…).
+
 ## 0.11.0 — 2026-12-10
 
 - Stock, nouvel article : « ✨ Remplir le reste avec ChatGPT » à partir du nom ; le champ Nom propose les noms déjà

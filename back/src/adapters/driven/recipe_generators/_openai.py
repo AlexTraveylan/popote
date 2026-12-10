@@ -34,10 +34,13 @@ _STOCK_INSTRUCTIONS: Final = """Tu ranges un nouvel article dans le stock d'un f
 - name : nom générique court en minuscules, sans marque. Si c'est le même produit qu'un nom de la liste des noms
   connus (faute, pluriel, variante d'écriture), reprends exactement ce nom. Sinon garde le produit tapé : deux
   produits différents restent différents (« steak haché » n'est pas « bœuf à braiser »).
-- kind : ingredient (tout ce qui sert dans une recette, même s'il sert aussi au petit-déjeuner, ex. œufs, bacon,
-  pain de mie), basique (sel, huile, épices, farine, sucre : on ne compte pas la quantité), petit_dej_gouter
-  (ce qui ne sert jamais en recette : céréales, biscuits, compotes), fruit (fruits frais), maison (entretien,
-  hygiène, animaux).
+- kind, dans cet ordre de priorité :
+  1. basique : produit de placard ou condiment qu'on ne compte pas, même s'il sert en recette (sel, poivre, huile,
+     vinaigre, épices, herbes, farine, sucre, miel, levure, bouillon, moutarde, sauce soja, ketchup…) ;
+  2. fruit : fruits frais ; maison : entretien, hygiène, animaux ;
+  3. ingredient : le reste de ce qui sert dans une recette, qu'on compte, même s'il sert aussi au petit-déjeuner
+     (légumes, viandes, poissons, crèmerie, œufs, bacon, pain de mie, pâtes, riz…) ;
+  4. petit_dej_gouter : ce qui ne sert jamais en recette (céréales, biscuits, compotes, confiture).
 - category : le rayon du magasin.
 - channel : marche pour les fruits frais, drive sinon (autre seulement si le foyer l'achète ailleurs).
 - unit : pour kind=ingredient, l'unité de comptage naturelle (piece, g, kg, ml, cl, l, tranche, botte), sinon null."""

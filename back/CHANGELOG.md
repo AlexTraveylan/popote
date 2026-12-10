@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.11.1 — 2026-12-10
+
+- `describe_stock_item` : les produits de placard et condiments (sucre, farine, miel, épices…) vont en `basique`
+  même s'ils servent en recette.
+
 ## 0.11.0 — 2026-12-10
 
 - `POST /api/stock/drafts` : ChatGPT propose nom, famille, rayon, circuit et unité d'un nouvel article

@@ -12,7 +12,7 @@ export const KIND_HINTS: Record<StockKind, string> = {
   ingredient:
     "Tout ce qui sert dans une recette, même si on en mange aussi au petit-déj (œufs, bacon, pain de mie) : quantités et dates.",
   basique:
-    "Ce qu'on ne compte pas : sel, huile, épices, herbes surgelées… Coche « bientôt plus » pour le racheter.",
+    "Ce qu'on ne compte pas, même s'il sert en recette : sel, huile, épices, farine, sucre, miel… Coche « bientôt plus » pour le racheter.",
   petit_dej_gouter: "Ce qui ne sert jamais en recette : céréales, biscuits, compotes, yaourts à boire, jus.",
   fruit: "Fruits frais, achetés au marché, jamais au drive.",
   maison: "Papier toilette, dentifrice, pastilles, croquettes…",
