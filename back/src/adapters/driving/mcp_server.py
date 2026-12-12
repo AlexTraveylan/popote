@@ -246,7 +246,8 @@ def build_mcp_server(container_provider: Callable[[], Container]) -> MCPServer:
             "en basique, et les autres familles ne suivent que running_low (ignoré en cuisine : « il n'y a plus de X » "
             "= quantity=0). min_quantity (même unité que la "
             "quantité, Cuisine seulement) : stock minimum à garder, en dessous l'article passe à racheter "
-            "(ex. œufs mangés aussi au petit-déj). refill_quantity (même unité, Cuisine seulement) : quantité à avoir "
+            "(ex. œufs mangés aussi au petit-déj ; 0 = racheter dès qu'épuisé). Sans min_quantity, un "
+            "ingrédient épuisé n'est racheté que pour un repas prévu (to_buy_for_plan). refill_quantity (même unité, Cuisine seulement) : quantité à avoir "
             "après les courses ; to_buy_drive donne alors to_buy_quantity = refill_quantity - quantity (ex. œufs : 30)."
         )
     )

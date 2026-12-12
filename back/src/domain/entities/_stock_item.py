@@ -87,7 +87,8 @@ class StockItem(BaseModel):
     @computed_field
     @property
     def needs_restock(self) -> bool:
-        return self.running_low or self.is_out or self.below_minimum
+        # Sans minimum, un ingrédient épuisé n'est racheté que pour un repas prévu (to_buy_for_plan).
+        return self.running_low or self.below_minimum or (self.is_out and self.min_quantity is not None)
 
     def follow_kind_tracking(self) -> None:
         if self.kind is not StockKind.INGREDIENT:

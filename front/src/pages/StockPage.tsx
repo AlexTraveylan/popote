@@ -319,7 +319,7 @@ function StockItemSheet({
         </div>
         <p className="hint">
           {counted
-            ? "Cuisine : la quantité baisse quand une recette l'utilise et remonte avec les courses. À 0 ou sous le minimum, l'article part dans les courses."
+            ? "Cuisine : la quantité baisse quand une recette l'utilise et remonte avec les courses. Avec un minimum, il part dans les courses dès qu'il passe dessous ; sans minimum, seulement quand un repas prévu en a besoin."
             : "Pas de quantité : coche « bientôt plus » quand il faut en racheter."}
           {shelves.length > 1 && " Le rayon range la liste de courses."}
         </p>
@@ -376,7 +376,7 @@ function StockItemSheet({
               />
             </label>
             <label className="field">
-              <span>Minimum à garder (facultatif)</span>
+              <span>Toujours en avoir au moins (vide = seulement pour les recettes)</span>
               <input
                 id="stock-min-quantity"
                 inputMode="decimal"
@@ -386,8 +386,8 @@ function StockItemSheet({
               />
             </label>
             <p className="hint">
-              En dessous, l'article passe tout seul dans les courses. Utile pour ce qu'on mange aussi hors
-              recettes.
+              En dessous, l'article passe tout seul dans les courses (0 = le racheter quand il n'y en a plus).
+              Vide : épuisé, il ne revient que si un repas prévu en a besoin.
             </p>
             <label className="field">
               <span>Remplir jusqu'à (facultatif)</span>

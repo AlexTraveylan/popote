@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.12.0 — 2026-12-12
+
+- Stock Cuisine : un ingrédient épuisé **sans** `min_quantity` ne part plus tout seul dans les courses ; il n'est
+  racheté que via `to_buy_for_plan` (repas prévu). Avec un minimum (0 inclus), il est racheté comme avant.
+
 ## 0.11.2 — 2026-12-10
 
 - `describe_stock_item` : unité limitée à la liste du formulaire (piece, g, kg, ml, cl, l, tranche).

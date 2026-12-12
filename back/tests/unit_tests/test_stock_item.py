@@ -21,7 +21,20 @@ class TestStockItem:
         assert consumed == 0.5
         assert item.quantity == 0
         assert item.is_out
-        assert item.needs_restock
+        assert not item.needs_restock
+
+    @pytest.mark.parametrize(("min_quantity", "expected"), [(None, False), (0, True), (6, True)])
+    def test_out_cooking_item_is_restocked_only_with_a_minimum(
+        self, min_quantity: float | None, expected: bool
+    ) -> None:
+        # Given
+        item = StockItem(name=fake.word(), quantity=0, unit="piece", min_quantity=min_quantity)
+
+        # When
+        needs_restock = item.needs_restock
+
+        # Then
+        assert needs_restock is expected
 
     def test_consume_untracked_staple_counts_nothing(self) -> None:
         # Given
