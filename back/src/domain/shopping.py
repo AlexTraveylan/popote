@@ -29,6 +29,8 @@ SHOPPING_GUIDANCE: Final = [
     "Les articles de to_buy_other viennent d'un autre fournisseur : ne les ajoute pas au panier.",
     "Un article « sous le minimum » (min_quantity) sert aussi hors recettes (petit-déj…) : achètes-en "
     "assez pour repasser nettement au-dessus du minimum.",
+    "Un ingrédient absent de to_buy_* n'est pas à racheter, même s'il apparaît dans preferred_products ou "
+    "recent_trips, sauf pour une recette prévue (to_buy_for_plan) ou choisie avec l'utilisateur.",
     "Quand to_buy_quantity est renseigné (refill_quantity), achète cette quantité pour remplir le stock.",
     "to_buy_for_plan = ce qu'il faut acheter pour les repas prévus (quantités cumulées moins le stock) ; "
     "« a_verifier » quand les unités ne se comparent pas (pièces contre grammes) : estime toi-même.",
